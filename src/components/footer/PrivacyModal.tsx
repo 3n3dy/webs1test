@@ -99,6 +99,22 @@ export const PrivacyModal = ({ isOpen, onClose }: PrivacyModalProps) => {
               </p>
               <p>Ім'я, прізвище, номер телефону, адреса електронної пошти.</p>
             </div>
+            <div className="bg-purple-50 p-4 rounded-xl mt-3 border-l-4 border-purple-400">
+              <p className="font-semibold text-gray-900 mb-2">
+                Відгуки про цифрові блокноти:
+              </p>
+              <p>
+                Якщо ви добровільно надсилаєте відгук, його текст і вказаний за бажанням контакт (Telegram або email) надходять власниці проєкту через Telegram для опрацювання. Контакт можна не вказувати.
+              </p>
+            </div>
+            <div className="bg-purple-50 p-4 rounded-xl mt-3 border-l-4 border-purple-400">
+              <p className="font-semibold text-gray-900 mb-2">
+                Статистика завантажень:
+              </p>
+              <p>
+                Для підрахунку завантажень цифрових макетів назва макета, приблизний тип пристрою та час надходять власниці проєкту через Telegram. Ці дані не містять контактної інформації.
+              </p>
+            </div>
             <div className="bg-gray-50 p-4 rounded-xl mt-3">
               <p className="font-semibold text-gray-900 mb-2">Технічні дані:</p>
               <p>
