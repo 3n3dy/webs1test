@@ -23,6 +23,13 @@ export const Footer = memo(() => {
           </button>
 
           <a
+            href="/notebooks"
+            className="group relative px-6 py-2.5 bg-white/10 rounded-2xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/30"
+          >
+            Цифрові блокноти
+          </a>
+
+          <a
             href="https://w3bedy.com"
             target="_blank"
             rel="noopener noreferrer"
