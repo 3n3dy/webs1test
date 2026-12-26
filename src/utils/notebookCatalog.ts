@@ -1,0 +1,48 @@
+import type { NotebookProduct } from "../data/notebooks";
+
+const asset = /^\/api\/notebooks\/assets\/[0-9a-f-]{36}\.(pdf|png|jpg|webp)$/i;
+const local = /^\/notebooks\/[a-z0-9-]+\.(pdf|png|jpg|webp)$/i;
+
+function fileType(path: string, kind: "pdf" | "image") {
+  if (typeof path !== "string" || (!asset.test(path) && !local.test(path))) return false;
+  return kind === "pdf" ? /\.pdf$/i.test(path) : /\.(png|jpg|webp)$/i.test(path);
+}
+
+function driveLink(path: string) {
+  try {
+    const url = new URL(path);
+    return url.origin === "https://drive.google.com" && (/^\/file\/d\/[\w-]+/.test(url.pathname) || Boolean(url.searchParams.get("id")));
+  } catch { return false; }
+}
+
+export function prepareNotebookProducts(products: NotebookProduct[]): NotebookProduct[] {
+  return products.map(product => ({
+    ...product,
+    title: product.title.trim(),
+    gallery: product.gallery.filter(image => image.src.trim()).map((image, index) => ({
+      ...image,
+      alt: image.alt.trim() || `Перегляд «${product.title.trim() || "Макет"}», зображення ${index + 1}`.slice(0, 200),
+    })),
+  }));
+}
+
+export function notebookCatalogError(value: unknown): string | null {
+  if (!Array.isArray(value) || value.length > 200) return "Некоректний каталог.";
+  const ids = new Set<string>();
+  for (const item of value) {
+    if (!item || typeof item !== "object") return "Некоректний макет.";
+    const p = item as NotebookProduct;
+    const bounded = (s: unknown, max: number) => typeof s === "string" && s.trim().length > 0 && s.length <= max;
+    if (typeof p.id !== "string" || !/^[a-z0-9-]{1,80}$/.test(p.id) || ids.has(p.id)) return "Некоректний або повторний ідентифікатор макета.";
+    ids.add(p.id);
+    const name = bounded(p.title, 120) ? `«${p.title}»` : "Новий макет";
+    if (!bounded(p.title, 120)) return `${name} — вкажіть назву.`;
+    if (!["Блокнот", "Шаблон сторінки"].includes(p.type) || typeof p.active !== "boolean") return `${name} — перевірте тип макета.`;
+    if (typeof p.description !== "string" || p.description.length > 2000 || (p.active && !bounded(p.description, 2000))) return `${name} — додайте опис.`;
+    if (!bounded(p.format, 100) || !bounded(p.orientation, 100)) return `${name} — перевірте формат та орієнтацію.`;
+    if (typeof p.downloadLink !== "string" || ((p.active || p.downloadLink) && !fileType(p.downloadLink, "pdf") && !driveLink(p.downloadLink))) return `${name} — завантажте PDF із комп’ютера.`;
+    if (!Array.isArray(p.gallery) || p.gallery.length > 12 || (p.active && !p.gallery.length)
+      || !p.gallery.every(image => image && fileType(image.src, "image") && bounded(image.alt, 200))) return `${name} — завантажте зображення для перегляду.`;
+  }
+  return null;
+}
