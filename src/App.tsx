@@ -10,7 +10,6 @@ import YiEgg from "./components/YiEgg";
 import HeroSection from "./components/HeroSection";
 import PackagesSection from "./components/sections/PackagesSection";
 import Header from "./components/header";
-import QuickNavigation from "./components/QuickNavigation";
 
 const KnowledgeBaseLanding = () => {
   const [isProjectInfoOpen, setIsProjectInfoOpen] = useState(false);
@@ -20,7 +19,6 @@ const KnowledgeBaseLanding = () => {
   return (
     <div className="w-full">
       <Header />
-      {!hasOpenModal && <QuickNavigation />}
       <HeroSection
         isProjectInfoOpen={isProjectInfoOpen}
         setIsProjectInfoOpen={setIsProjectInfoOpen}
