@@ -77,6 +77,9 @@ export default function NotebooksPage() {
                 {page.hero.button}
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
+              <a href="/notebooks-admin" className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">
+                Вхід для адміністратора
+              </a>
               <p className="mt-4 text-sm text-purple-100/70">{page.hero.note}</p>
             </div>
             <div className="mx-auto w-full max-w-md py-4 md:py-0">
