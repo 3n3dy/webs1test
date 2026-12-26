@@ -1,0 +1,174 @@
+import { useEffect, useState, type FormEvent } from "react";
+import type { NotebookProduct } from "../data/notebooks";
+
+const base = "/api/notebooks/admin";
+const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-100";
+const button = "rounded-xl bg-purple-700 px-4 py-2 font-semibold text-white hover:bg-purple-800 disabled:opacity-50";
+const secondary = "rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
+
+async function api(path: string, options?: RequestInit) {
+  const response = await fetch(`${base}/${path}`, options);
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) throw new Error(data?.error ?? "Не вдалося зв’язатися із сервером");
+  return data;
+}
+
+function emptyProduct(): NotebookProduct {
+  return {
+    id: crypto.randomUUID(), title: "", type: "Шаблон сторінки", description: "", format: "PDF",
+    orientation: "A4, вертикальна", downloadLink: "", gallery: [{ src: "", alt: "" }], active: false,
+  };
+}
+
+export default function NotebooksAdmin() {
+  const [access, setAccess] = useState<"loading" | "unconfigured" | "login" | "admin">("loading");
+  const [password, setPassword] = useState("");
+  const [products, setProducts] = useState<NotebookProduct[]>([]);
+  const [revision, setRevision] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const load = async () => {
+    const data = await api("catalog");
+    setProducts(data.products);
+    setRevision(data.revision);
+    setSelected(data.products[0]?.id ?? null);
+    setDirty(false);
+  };
+
+  useEffect(() => {
+    let active = true;
+    void api("session").then(async (data) => {
+      if (!active) return;
+      if (!data.configured) { setAccess("unconfigured"); return; }
+      if (data.authenticated) {
+        const catalog = await api("catalog");
+        if (!active) return;
+        setProducts(catalog.products); setRevision(catalog.revision); setSelected(catalog.products[0]?.id ?? null);
+        setAccess("admin");
+      } else setAccess("login");
+    }).catch(() => { if (active) { setAccess("unconfigured"); setMessage("Сервер панелі недоступний"); } });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const login = async (event: FormEvent) => {
+    event.preventDefault(); setBusy(true); setMessage("");
+    try {
+      await api("session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
+      setPassword(""); await load(); setAccess("admin");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Не вдалося увійти"); }
+    finally { setBusy(false); }
+  };
+
+  const update = (id: string, changes: Partial<NotebookProduct>) => {
+    setProducts((items) => items.map((item) => item.id === id ? { ...item, ...changes } : item));
+    setDirty(true); setMessage("");
+  };
+
+  const add = () => {
+    const product = emptyProduct();
+    setProducts((items) => [...items, product]); setSelected(product.id); setDirty(true); setMessage("");
+  };
+
+  const remove = (id: string) => {
+    if (!window.confirm("Видалити цей макет із каталогу після збереження?")) return;
+    const remaining = products.filter((item) => item.id !== id);
+    setProducts(remaining); setSelected(remaining[0]?.id ?? null); setDirty(true); setMessage("");
+  };
+
+  const save = async () => {
+    setBusy(true); setMessage("");
+    try {
+      const result = await api("catalog", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ products, revision }) });
+      setRevision(result.revision); setDirty(false); setMessage("Каталог збережено. Опубліковані макети вже доступні на сайті.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Не вдалося зберегти"); }
+    finally { setBusy(false); }
+  };
+
+  const upload = async (file: File, apply: (url: string) => void) => {
+    setBusy(true); setMessage("");
+    try {
+      const result = await api("upload", { method: "POST", body: file });
+      apply(result.url); setMessage("Файл завантажено. Збережіть каталог, щоб опублікувати зміни.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Не вдалося завантажити файл"); }
+    finally { setBusy(false); }
+  };
+
+  const logout = async () => {
+    if (dirty && !window.confirm("Вийти без збереження змін?")) return;
+    setBusy(true);
+    try {
+      await api("session", { method: "DELETE" });
+      setProducts([]); setRevision(""); setSelected(null); setDirty(false); setAccess("login"); setMessage("");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Не вдалося вийти"); }
+    finally { setBusy(false); }
+  };
+
+  const product = products.find((item) => item.id === selected);
+  return (
+    <main className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900 sm:px-8">
+      <div className="mx-auto max-w-5xl">
+        <a href="/notebooks" className="text-sm font-semibold text-purple-700 underline">До каталогу блокнотів</a>
+        <h1 className="mt-4 text-3xl font-bold">Керування блокнотами</h1>
+        {message && <p role="status" className="mt-4 rounded-xl bg-white p-3 text-sm text-slate-700 shadow-sm">{message}</p>}
+        {access === "loading" && <p className="mt-6">Завантаження…</p>}
+        {access === "unconfigured" && <p className="mt-6 rounded-xl bg-amber-50 p-4">Доступ до панелі ще не налаштовано в Cloudflare.</p>}
+        {access === "login" && <form onSubmit={login} className="mt-6 max-w-md rounded-2xl bg-white p-6 shadow-sm">
+          <label className="font-semibold">Пароль адміністратора
+            <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className={field} />
+          </label>
+          <button className={`${button} mt-4`} disabled={busy}>Увійти</button>
+        </form>}
+        {access === "admin" && <>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button className={button} onClick={save} disabled={busy || !dirty}>Зберегти каталог</button>
+            <button className={secondary} onClick={add} disabled={busy}>Додати макет</button>
+            <button className={secondary} onClick={logout} disabled={busy}>Вийти</button>
+            <span className="self-center text-sm text-slate-600">{dirty ? "Є незбережені зміни" : "Усі зміни збережено"}</span>
+          </div>
+          <div className="mt-6 grid items-start gap-5 md:grid-cols-[240px_1fr]">
+            <nav aria-label="Макети" className="space-y-2 rounded-2xl bg-white p-4">
+              {products.map((item) => <button key={item.id} onClick={() => setSelected(item.id)} className={`block w-full rounded-lg px-3 py-2 text-left ${selected === item.id ? "bg-purple-100 font-semibold text-purple-900" : "hover:bg-slate-100"}`}>
+                {item.title || "Новий макет"} {!item.active && <span className="text-xs text-slate-500">· чернетка</span>}
+              </button>)}
+              {!products.length && <p className="text-sm text-slate-500">Каталог порожній</p>}
+            </nav>
+            {product && <fieldset disabled={busy} className="space-y-4 rounded-2xl bg-white p-5 shadow-sm sm:p-7">
+              <label className="block font-semibold">Назва<input className={field} maxLength={120} value={product.title} onChange={(e) => update(product.id, { title: e.target.value })} /></label>
+              <label className="block font-semibold">Тип<select className={field} value={product.type} onChange={(e) => update(product.id, { type: e.target.value as NotebookProduct["type"] })}>
+                <option>Блокнот</option><option>Шаблон сторінки</option>
+              </select></label>
+              <label className="block font-semibold">Опис<textarea className={field} rows={4} maxLength={2000} value={product.description} onChange={(e) => update(product.id, { description: e.target.value })} /></label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block font-semibold">Формат<input className={field} maxLength={100} value={product.format} onChange={(e) => update(product.id, { format: e.target.value })} /></label>
+                <label className="block font-semibold">Орієнтація<input className={field} maxLength={100} value={product.orientation} onChange={(e) => update(product.id, { orientation: e.target.value })} /></label>
+              </div>
+              <label className="block font-semibold">Посилання на PDF або Google Drive<input className={field} value={product.downloadLink} onChange={(e) => update(product.id, { downloadLink: e.target.value })} /></label>
+              <label className="block text-sm font-semibold text-purple-800">Завантажити PDF<input className="mt-2 block max-w-full text-sm" type="file" accept="application/pdf" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, (url) => update(product.id, { downloadLink: url })); e.target.value = ""; }} /></label>
+              <h2 className="pt-2 text-xl font-bold">Зображення для перегляду</h2>
+              {product.gallery.map((image, index) => <div key={index} className="rounded-xl border border-slate-200 p-3">
+                {image.src && <img src={image.src} alt={image.alt} className="mb-3 max-h-40 max-w-full rounded-lg object-contain" />}
+                <label className="block text-sm font-semibold">Шлях до зображення<input className={field} value={image.src} onChange={(e) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, src: e.target.value } : g) })} /></label>
+                <label className="mt-2 block text-sm font-semibold">Опис зображення<input className={field} maxLength={200} value={image.alt} onChange={(e) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, alt: e.target.value } : g) })} /></label>
+                <label className="mt-3 block text-sm font-semibold text-purple-800">Завантажити зображення<input className="mt-2 block max-w-full text-sm" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, (url) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, src: url } : g) })); e.target.value = ""; }} /></label>
+                {product.gallery.length > 1 && <button className={`${secondary} mt-3 text-sm`} onClick={() => update(product.id, { gallery: product.gallery.filter((_, i) => i !== index) })}>Прибрати зображення</button>}
+              </div>)}
+              <button className={secondary} onClick={() => update(product.id, { gallery: [...product.gallery, { src: "", alt: "" }] })} disabled={product.gallery.length >= 12}>Додати зображення</button>
+              <label className="flex items-center gap-3 font-semibold"><input type="checkbox" checked={product.active} onChange={(e) => update(product.id, { active: e.target.checked })} /> Показувати на сайті</label>
+              <button className="rounded-xl border border-red-200 px-4 py-2 font-semibold text-red-700 hover:bg-red-50" onClick={() => remove(product.id)}>Видалити макет</button>
+            </fieldset>}
+          </div>
+        </>}
+      </div>
+    </main>
+  );
+}

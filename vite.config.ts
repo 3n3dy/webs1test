@@ -23,6 +23,8 @@ export default defineConfig({
         survey: path.resolve(__dirname, 'survey.html'),
         privacy: path.resolve(__dirname, 'privacy.html'),
         faq: path.resolve(__dirname, 'faq.html'),
+        notebooks: path.resolve(__dirname, 'notebooks.html'),
+        notebooksAdmin: path.resolve(__dirname, 'notebooks-admin.html'),
       },
     },
   },
