@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowLeft, Download, NotebookPen, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowLeft, Download, LogIn, NotebookPen, Sparkles } from "lucide-react";
 import { notebooks } from "../data/notebooks";
 import { defaultNotebookPage, type NotebookPageContent } from "../data/notebookPage";
 import CompatibilityGuide from "../components/notebooks/CompatibilityGuide";
@@ -51,10 +51,16 @@ export default function NotebooksPage() {
         <div aria-hidden="true" className="absolute -right-36 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-64 left-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-violet-600/25 blur-3xl" />
         <div className="mx-auto max-w-7xl px-5 pb-20 pt-6 sm:px-8 sm:pb-28 lg:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <a href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white/90 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             На головну ЗВИЧАЇКИ
           </a>
+          <a href="/notebooks-admin" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            Ввійти
+          </a>
+          </div>
 
           <div className="grid items-center gap-12 pt-12 md:grid-cols-[1.05fr_0.95fr] md:pt-16 lg:gap-16">
             <div>
@@ -77,9 +83,6 @@ export default function NotebooksPage() {
                 {page.hero.button}
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
-              <a href="/notebooks-admin" className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">
-                Вхід для адміністратора
-              </a>
               <p className="mt-4 text-sm text-purple-100/70">{page.hero.note}</p>
             </div>
             <div className="mx-auto w-full max-w-md py-4 md:py-0">
