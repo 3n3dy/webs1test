@@ -1,23 +1,23 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { notebookFaq } from "../../data/notebooks";
+import type { NotebookPageContent } from "../../data/notebookPage";
 
-export default function NotebookFaq() {
+export default function NotebookFaq({ content }: { content: NotebookPageContent["faq"] }) {
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
 
   return (
     <section className="bg-white py-20 sm:py-24" aria-labelledby="notebook-faq-title">
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
         <div className="text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-700">Перед стартом</p>
-          <h2 id="notebook-faq-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Часті запитання</h2>
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-700">{content.label}</p>
+          <h2 id="notebook-faq-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{content.title}</h2>
         </div>
         <div className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
-          {notebookFaq.map(({ question, answer }, index) => {
+          {content.items.map(({ question, answer }, index) => {
             const isOpen = openQuestion === index;
             const answerId = `notebook-faq-answer-${index}`;
             return (
-              <article key={question} className="py-2">
+              <article key={index} className="py-2">
                 <h3>
                   <button
                     type="button"
