@@ -6,7 +6,7 @@ const labels: Record<string, string> = {
   faq: "Часті запитання", instructions: "Інструкції до макетів", label: "Надпис",
   title: "Заголовок", description: "Опис", button: "Текст кнопки", note: "Примітка",
   steps: "Кроки", platformTitle: "Заголовок сумісності", platformDescription: "Опис сумісності",
-  apps: "Застосунки", empty: "Повідомлення порожнього каталогу", privacy: "Примітка про дані",
+  platformNote: "Примітка сумісності", print: "Друк", apps: "Платформи", empty: "Повідомлення порожнього каталогу", privacy: "Примітка про дані",
   items: "Запитання", question: "Запитання", answer: "Відповідь", ipad: "iPad", android: "Android",
 };
 const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900";
