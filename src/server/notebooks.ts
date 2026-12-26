@@ -32,7 +32,9 @@ export const json = (value: unknown, status = 200) => Response.json(value, {
 });
 
 export const sameOrigin = (request: Request) => request.headers.get("Origin") === new URL(request.url).origin;
-export const configured = (env: NotebookEnv) => Boolean(env.NOTEBOOKS_BUCKET && (env.NOTEBOOKS_ADMIN_PASSWORD?.length ?? 0) >= 24);
+export const MIN_ADMIN_PASSWORD_LENGTH = 12;
+export const passwordReady = (env: NotebookEnv) => (env.NOTEBOOKS_ADMIN_PASSWORD?.length ?? 0) >= MIN_ADMIN_PASSWORD_LENGTH;
+export const configured = (env: NotebookEnv) => Boolean(env.NOTEBOOKS_BUCKET && passwordReady(env));
 
 const signingKey = (password: string) => crypto.subtle.importKey(
   "raw", encoder.encode(password), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"],
@@ -59,7 +61,7 @@ export const clearSessionCookie = () => `${cookieName}=; Path=/; HttpOnly; Secur
 
 export async function authenticated(request: Request, env: NotebookEnv) {
   const password = env.NOTEBOOKS_ADMIN_PASSWORD;
-  if (!password || password.length < 24) return false;
+  if (!password || password.length < MIN_ADMIN_PASSWORD_LENGTH) return false;
   const cookie = request.headers.get("Cookie")?.split(";").map((part) => part.trim())
     .find((part) => part.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
   if (!cookie) return false;
