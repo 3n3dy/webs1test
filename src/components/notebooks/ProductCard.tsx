@@ -87,7 +87,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
               <dd className="mt-1 text-sm font-semibold text-slate-900">{product.format}</dd>
             </div>
             <div className="rounded-2xl bg-purple-50 p-4">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-purple-700">Аркуш</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-purple-700">Орієнтація</dt>
               <dd className="mt-1 text-sm font-semibold text-slate-900">{product.orientation}</dd>
             </div>
           </dl>
