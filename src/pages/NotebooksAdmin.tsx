@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import NotebookPageEditor from "./NotebookPageEditor";
 import type { NotebookProduct } from "../data/notebooks";
+import { notebookCatalogError, prepareNotebookProducts } from "../utils/notebookCatalog";
 
 const base = "/api/notebooks/admin";
 const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-100";
@@ -98,18 +99,22 @@ export default function NotebooksAdmin() {
   };
 
   const save = async () => {
+    const prepared = prepareNotebookProducts(products);
+    const error = notebookCatalogError(prepared);
+    if (error) { setMessage(error); return; }
     setBusy(true); setMessage("");
     try {
-      const result = await api("catalog", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ products, revision }) });
-      setRevision(result.revision); setDirty(false); setMessage("Каталог збережено. Опубліковані макети вже доступні на сайті.");
+      const result = await api("catalog", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ products: prepared, revision }) });
+      setProducts(prepared); setRevision(result.revision); setDirty(false); setMessage("Каталог збережено. Опубліковані макети вже доступні на сайті.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Не вдалося зберегти"); }
     finally { setBusy(false); }
   };
 
-  const upload = async (file: File, apply: (url: string) => void) => {
+  const upload = async (file: File, kind: "pdf" | "image", apply: (url: string) => void) => {
     setBusy(true); setMessage("");
     try {
       const result = await api("upload", { method: "POST", body: file });
+      if ((kind === "pdf") !== (result.contentType === "application/pdf")) throw new Error(kind === "pdf" ? "Оберіть файл PDF" : "Оберіть зображення");
       apply(result.url); setMessage("Файл завантажено. Збережіть каталог, щоб опублікувати зміни.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Не вдалося завантажити файл"); }
     finally { setBusy(false); }
@@ -174,14 +179,19 @@ export default function NotebooksAdmin() {
                 <label className="block font-semibold">Формат<input className={field} maxLength={100} value={product.format} onChange={(e) => update(product.id, { format: e.target.value })} /></label>
                 <label className="block font-semibold">Орієнтація<input className={field} maxLength={100} value={product.orientation} onChange={(e) => update(product.id, { orientation: e.target.value })} /></label>
               </div>
-              <label className="block font-semibold">Посилання на PDF або Google Drive<input className={field} value={product.downloadLink} onChange={(e) => update(product.id, { downloadLink: e.target.value })} /></label>
-              <label className="block text-sm font-semibold text-purple-800">Завантажити PDF<input className="mt-2 block max-w-full text-sm" type="file" accept="application/pdf" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, (url) => update(product.id, { downloadLink: url })); e.target.value = ""; }} /></label>
+              <div className="space-y-2">
+              <label className="block text-sm font-semibold text-purple-800">Завантажити PDF із комп’ютера<input className="mt-2 block max-w-full text-sm" type="file" accept="application/pdf" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "pdf", (url) => update(product.id, { downloadLink: url })); e.target.value = ""; }} /></label>
+              {product.downloadLink && <p className="text-sm text-emerald-700">PDF додано</p>}
+              <details className="text-sm text-slate-600">
+                <summary className="cursor-pointer">Або використати посилання Google Drive</summary>
+                <input aria-label="Посилання Google Drive" className={field} value={product.downloadLink} onChange={(e) => update(product.id, { downloadLink: e.target.value })} />
+              </details>
+              </div>
               <h2 className="pt-2 text-xl font-bold">Зображення для перегляду</h2>
               {product.gallery.map((image, index) => <div key={index} className="rounded-xl border border-slate-200 p-3">
                 {image.src && <img src={image.src} alt={image.alt} className="mb-3 max-h-40 max-w-full rounded-lg object-contain" />}
-                <label className="block text-sm font-semibold">Шлях до зображення<input className={field} value={image.src} onChange={(e) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, src: e.target.value } : g) })} /></label>
-                <label className="mt-2 block text-sm font-semibold">Опис зображення<input className={field} maxLength={200} value={image.alt} onChange={(e) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, alt: e.target.value } : g) })} /></label>
-                <label className="mt-3 block text-sm font-semibold text-purple-800">Завантажити зображення<input className="mt-2 block max-w-full text-sm" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, (url) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, src: url } : g) })); e.target.value = ""; }} /></label>
+                <label className="mt-2 block text-sm font-semibold">Опис зображення (необов’язково)<input className={field} maxLength={200} value={image.alt} onChange={(e) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, alt: e.target.value } : g) })} /></label>
+                <label className="mt-3 block text-sm font-semibold text-purple-800">Завантажити зображення з комп’ютера<input className="mt-2 block max-w-full text-sm" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "image", (url) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, src: url } : g) })); e.target.value = ""; }} /></label>
                 {product.gallery.length > 1 && <button className={`${secondary} mt-3 text-sm`} onClick={() => update(product.id, { gallery: product.gallery.filter((_, i) => i !== index) })}>Прибрати зображення</button>}
               </div>)}
               <button className={secondary} onClick={() => update(product.id, { gallery: [...product.gallery, { src: "", alt: "" }] })} disabled={product.gallery.length >= 12}>Додати зображення</button>

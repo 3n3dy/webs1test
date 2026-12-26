@@ -1,4 +1,5 @@
 import { notebooks, type NotebookProduct } from "../data/notebooks";
+import { notebookCatalogError } from "../utils/notebookCatalog";
 
 type StoredObject = {
   etag: string;
@@ -82,28 +83,8 @@ export async function readCatalog(bucket: Bucket) {
   return { products, revision: object.etag };
 }
 
-const assetPath = /^\/api\/notebooks\/assets\/[0-9a-f-]{36}\.(pdf|png|jpg|webp)$/i;
-const localPath = /^\/notebooks\/[a-z0-9-]+\.(pdf|png|jpg|webp)$/i;
-
 export function validProducts(value: unknown): value is NotebookProduct[] {
-  if (!Array.isArray(value) || value.length > 200) return false;
-  const ids = new Set<string>();
-  return value.every((item: unknown) => {
-    if (!item || typeof item !== "object") return false;
-    const p = item as NotebookProduct;
-    if (typeof p.id !== "string" || !/^[a-z0-9-]{1,80}$/.test(p.id) || ids.has(p.id)) return false;
-    ids.add(p.id);
-    const bounded = (s: unknown, max: number) => typeof s === "string" && s.trim().length > 0 && s.length <= max;
-    const file = (s: unknown) => typeof s === "string" && (assetPath.test(s) || localPath.test(s));
-    let download = file(p.downloadLink);
-    if (!download && typeof p.downloadLink === "string") {
-      try { const url = new URL(p.downloadLink); download = url.origin === "https://drive.google.com"; } catch { /* invalid URL */ }
-    }
-    return bounded(p.title, 120) && ["Блокнот", "Шаблон сторінки"].includes(p.type)
-      && bounded(p.description, 2000) && bounded(p.format, 100) && bounded(p.orientation, 100)
-      && download && typeof p.active === "boolean" && Array.isArray(p.gallery) && p.gallery.length > 0 && p.gallery.length <= 12
-      && p.gallery.every((image) => image && file(image.src) && bounded(image.alt, 200));
-  });
+  return notebookCatalogError(value) === null;
 }
 
 export async function writeCatalog(bucket: Bucket, products: NotebookProduct[], revision: string) {
