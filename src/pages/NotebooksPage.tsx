@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowLeft, Download, NotebookPen, Sparkles } from "lucide-react";
-import { notebooks, notebookInstructions } from "../data/notebooks";
+import { notebooks } from "../data/notebooks";
+import { defaultNotebookPage, type NotebookPageContent } from "../data/notebookPage";
 import CompatibilityGuide from "../components/notebooks/CompatibilityGuide";
 import FeedbackForm from "../components/notebooks/FeedbackForm";
 import NotebookFaq from "../components/notebooks/NotebookFaq";
@@ -13,6 +14,15 @@ export default function NotebooksPage() {
   const [notice, setNotice] = useState("");
   const [products, setProducts] = useState<NotebookProduct[] | null>(null);
   const [catalogError, setCatalogError] = useState(false);
+  const [page, setPage] = useState<NotebookPageContent>(defaultNotebookPage);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/notebooks/page", { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then((data: { page?: NotebookPageContent } | null) => { if (data?.page) setPage(data.page); })
+      .catch(() => { /* Keep the default page when the endpoint is unavailable. */ });
+    return () => controller.abort();
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     void fetch("/api/notebooks/catalog", { signal: controller.signal })
@@ -50,13 +60,13 @@ export default function NotebooksPage() {
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-purple-100 sm:text-sm">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                Простір для ваших думок
+                {page.hero.label}
               </p>
               <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                Цифрові блокноти та шаблони
+                {page.hero.title}
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-purple-100/85 sm:text-xl">
-                Готові сторінки для планування, навчання й нотаток на планшеті. Завантажте PDF, відкрийте у своєму застосунку та заповнюйте стилусом.
+                {page.hero.description}
               </p>
               <button
                 type="button"
@@ -64,10 +74,10 @@ export default function NotebooksPage() {
                 className="mt-8 inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <Download className="h-5 w-5" aria-hidden="true" />
-                Переглянути макети
+                {page.hero.button}
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
-              <p className="mt-4 text-sm text-purple-100/70">Безкоштовні тестові макети. Можна почати без реєстрації.</p>
+              <p className="mt-4 text-sm text-purple-100/70">{page.hero.note}</p>
             </div>
             <div className="mx-auto w-full max-w-md py-4 md:py-0">
               <TabletMockup image={availableProducts[0]?.gallery[0]} />
@@ -76,7 +86,7 @@ export default function NotebooksPage() {
         </div>
       </section>
 
-      <CompatibilityGuide />
+      <CompatibilityGuide content={page.guide} />
 
       <section id="catalog" className="scroll-mt-8 bg-gradient-to-b from-[#f8f5fc] to-white py-20 sm:py-24" aria-labelledby="catalog-title">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -84,19 +94,19 @@ export default function NotebooksPage() {
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-800">
               <NotebookPen className="h-7 w-7" aria-hidden="true" />
             </span>
-            <p className="mt-5 text-sm font-bold uppercase tracking-[0.18em] text-purple-700">Каталог</p>
-            <h2 id="catalog-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Обирайте й заповнюйте</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600">Кожен макет можна переглянути перед завантаженням. Нові сторінки додаватимуться до каталогу.</p>
+            <p className="mt-5 text-sm font-bold uppercase tracking-[0.18em] text-purple-700">{page.catalog.label}</p>
+            <h2 id="catalog-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{page.catalog.title}</h2>
+            <p className="mt-4 text-base leading-7 text-slate-600">{page.catalog.description}</p>
           </div>
 
           <div className="mt-12 grid gap-8">
             {availableProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onDownload={handleDownload} instructions={notebookInstructions} />
+              <ProductCard key={product.id} product={product} onDownload={handleDownload} instructions={page.instructions} />
             ))}
             {catalogError && <p role="alert" className="rounded-3xl bg-white p-10 text-center text-slate-600">Не вдалося завантажити каталог. Спробуйте оновити сторінку.</p>}
             {!products && !catalogError && <p className="text-center text-slate-600">Завантаження каталогу…</p>}
             {products && availableProducts.length === 0 && (
-              <p className="rounded-3xl border border-dashed border-purple-200 bg-white p-10 text-center text-slate-600">Нові макети вже готуються. Завітайте трохи згодом.</p>
+              <p className="rounded-3xl border border-dashed border-purple-200 bg-white p-10 text-center text-slate-600">{page.catalog.empty}</p>
             )}
           </div>
         </div>
@@ -105,16 +115,16 @@ export default function NotebooksPage() {
       <section className="bg-purple-50 py-20 sm:py-24" aria-labelledby="feedback-title">
         <div className="mx-auto grid max-w-6xl items-start gap-10 px-5 sm:px-8 md:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="md:sticky md:top-10">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-700">Ваша думка важлива</p>
-            <h2 id="feedback-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Допоможіть зробити наступний макет кориснішим</h2>
-            <p className="mt-5 text-base leading-7 text-slate-600">Напишіть, що спрацювало, чого не вистачило або яку сторінку ви хотіли б побачити. Відгук надсилається власниці проєкту й не впливає на завантаження.</p>
-            <p className="mt-4 text-sm leading-6 text-slate-500">Для статистики завантажень зберігаються назва макета, приблизний тип пристрою та час. Контактні дані для цього не збираються.</p>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-700">{page.feedback.label}</p>
+            <h2 id="feedback-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{page.feedback.title}</h2>
+            <p className="mt-5 text-base leading-7 text-slate-600">{page.feedback.description}</p>
+            <p className="mt-4 text-sm leading-6 text-slate-500">{page.feedback.privacy}</p>
           </div>
           <FeedbackForm />
         </div>
       </section>
 
-      <NotebookFaq />
+      <NotebookFaq content={page.faq} />
 
       <footer className="bg-[#211437] px-5 py-8 text-center text-sm text-purple-100/75 sm:px-8">
         <a href="/" className="inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Повернутися на головну</a>

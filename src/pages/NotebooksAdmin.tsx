@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import NotebookPageEditor from "./NotebookPageEditor";
 import type { NotebookProduct } from "../data/notebooks";
 
 const base = "/api/notebooks/admin";
@@ -22,6 +23,8 @@ function emptyProduct(): NotebookProduct {
 
 export default function NotebooksAdmin() {
   const [access, setAccess] = useState<"loading" | "unconfigured" | "login" | "admin">("loading");
+  const [tab, setTab] = useState<"catalog" | "page">("catalog");
+  const [pageDirty, setPageDirty] = useState(false);
   const [password, setPassword] = useState("");
   const [products, setProducts] = useState<NotebookProduct[]>([]);
   const [revision, setRevision] = useState("");
@@ -54,11 +57,11 @@ export default function NotebooksAdmin() {
   }, []);
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !pageDirty) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, pageDirty]);
 
   const login = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setMessage("");
@@ -77,6 +80,15 @@ export default function NotebooksAdmin() {
   const add = () => {
     const product = emptyProduct();
     setProducts((items) => [...items, product]); setSelected(product.id); setDirty(true); setMessage("");
+  };
+
+  const move = (id: string, direction: -1 | 1) => {
+    const index = products.findIndex(item => item.id === id);
+    const next = index + direction;
+    if (index < 0 || next < 0 || next >= products.length) return;
+    const reordered = [...products];
+    [reordered[index], reordered[next]] = [reordered[next], reordered[index]];
+    setProducts(reordered); setDirty(true); setMessage("");
   };
 
   const remove = (id: string) => {
@@ -104,11 +116,11 @@ export default function NotebooksAdmin() {
   };
 
   const logout = async () => {
-    if (dirty && !window.confirm("Вийти без збереження змін?")) return;
+    if ((dirty || pageDirty) && !window.confirm("Вийти без збереження змін?")) return;
     setBusy(true);
     try {
       await api("session", { method: "DELETE" });
-      setProducts([]); setRevision(""); setSelected(null); setDirty(false); setAccess("login"); setMessage("");
+      setPageDirty(false); setTab("catalog"); setProducts([]); setRevision(""); setSelected(null); setDirty(false); setAccess("login"); setMessage("");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Не вдалося вийти"); }
     finally { setBusy(false); }
   };
@@ -129,10 +141,16 @@ export default function NotebooksAdmin() {
           <button className={`${button} mt-4`} disabled={busy}>Увійти</button>
         </form>}
         {access === "admin" && <>
+          <div className="mt-6 flex flex-wrap gap-2" aria-label="Розділи редактора">
+            <button className={tab === "catalog" ? button : secondary} onClick={() => setTab("catalog")}>Макети</button>
+            <button className={tab === "page" ? button : secondary} onClick={() => setTab("page")}>Сторінка сайту</button>
+            <button className={secondary} onClick={logout} disabled={busy}>Вийти</button>
+          </div>
+          <div hidden={tab !== "page"}><NotebookPageEditor onDirty={setPageDirty} /></div>
+          <div hidden={tab !== "catalog"}>
           <div className="mt-6 flex flex-wrap gap-3">
             <button className={button} onClick={save} disabled={busy || !dirty}>Зберегти каталог</button>
             <button className={secondary} onClick={add} disabled={busy}>Додати макет</button>
-            <button className={secondary} onClick={logout} disabled={busy}>Вийти</button>
             <span className="self-center text-sm text-slate-600">{dirty ? "Є незбережені зміни" : "Усі зміни збережено"}</span>
           </div>
           <div className="mt-6 grid items-start gap-5 md:grid-cols-[240px_1fr]">
@@ -143,6 +161,10 @@ export default function NotebooksAdmin() {
               {!products.length && <p className="text-sm text-slate-500">Каталог порожній</p>}
             </nav>
             {product && <fieldset disabled={busy} className="space-y-4 rounded-2xl bg-white p-5 shadow-sm sm:p-7">
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={secondary} disabled={products[0]?.id === product.id} onClick={() => move(product.id, -1)}>Перемістити вище</button>
+                <button type="button" className={secondary} disabled={products[products.length - 1]?.id === product.id} onClick={() => move(product.id, 1)}>Перемістити нижче</button>
+              </div>
               <label className="block font-semibold">Назва<input className={field} maxLength={120} value={product.title} onChange={(e) => update(product.id, { title: e.target.value })} /></label>
               <label className="block font-semibold">Тип<select className={field} value={product.type} onChange={(e) => update(product.id, { type: e.target.value as NotebookProduct["type"] })}>
                 <option>Блокнот</option><option>Шаблон сторінки</option>
@@ -166,6 +188,7 @@ export default function NotebooksAdmin() {
               <label className="flex items-center gap-3 font-semibold"><input type="checkbox" checked={product.active} onChange={(e) => update(product.id, { active: e.target.checked })} /> Показувати на сайті</label>
               <button className="rounded-xl border border-red-200 px-4 py-2 font-semibold text-red-700 hover:bg-red-50" onClick={() => remove(product.id)}>Видалити макет</button>
             </fieldset>}
+          </div>
           </div>
         </>}
       </div>
