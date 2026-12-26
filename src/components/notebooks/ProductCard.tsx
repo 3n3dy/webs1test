@@ -123,7 +123,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
 
           <a
             href={downloadUrl}
-            download={externalDownload ? undefined : ""}
+            download={externalDownload ? undefined : `${product.title}.pdf`}
             target={externalDownload ? "_blank" : undefined}
             rel={externalDownload ? "noreferrer" : undefined}
             onClick={() => onDownload(product)}

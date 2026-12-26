@@ -1,4 +1,7 @@
-type Env = {
+import { readCatalog, type NotebookEnv } from "../../../src/server/notebooks";
+import { notebooks } from "../../../src/data/notebooks";
+
+type Env = NotebookEnv & {
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
 };
@@ -11,10 +14,6 @@ type PagesContext = {
   request: Request;
   env: Env;
   waitUntil: ExecutionContext["waitUntil"];
-};
-
-const products: Record<string, string> = {
-  "day-in-order": "День у системі",
 };
 
 export async function onRequestPost({ request, env, waitUntil }: PagesContext): Promise<Response> {
@@ -30,7 +29,8 @@ export async function onRequestPost({ request, env, waitUntil }: PagesContext): 
   }
 
   const productId = typeof payload.productId === "string" ? payload.productId : "";
-  const title = products[productId];
+  const products = env.NOTEBOOKS_BUCKET ? (await readCatalog(env.NOTEBOOKS_BUCKET)).products : notebooks;
+  const title = products.find((product) => product.id === productId && product.active)?.title;
   if (!title) return new Response(null, { status: 204 });
 
   const userAgent = request.headers.get("user-agent") ?? "";

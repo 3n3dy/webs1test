@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowLeft, Download, NotebookPen, Sparkles } from "lucide-react";
 import { notebooks, notebookInstructions } from "../data/notebooks";
 import CompatibilityGuide from "../components/notebooks/CompatibilityGuide";
@@ -11,7 +11,23 @@ import type { NotebookProduct } from "../data/notebooks";
 
 export default function NotebooksPage() {
   const [notice, setNotice] = useState("");
-  const availableProducts = notebooks.filter((product) => product.active);
+  const [products, setProducts] = useState<NotebookProduct[] | null>(null);
+  const [catalogError, setCatalogError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/notebooks/catalog", { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data: { products?: NotebookProduct[] } | null) => {
+        if (!Array.isArray(data?.products)) throw new Error("Catalog unavailable");
+        setProducts(data.products);
+      }).catch(() => {
+        if (controller.signal.aborted) return;
+        if (import.meta.env.DEV) setProducts(notebooks);
+        else setCatalogError(true);
+      });
+    return () => controller.abort();
+  }, []);
+  const availableProducts = (products ?? []).filter((product) => product.active);
 
   const handleDownload = (product: NotebookProduct) => {
     logNotebookDownload(product);
@@ -54,7 +70,7 @@ export default function NotebooksPage() {
               <p className="mt-4 text-sm text-purple-100/70">Безкоштовні тестові макети. Можна почати без реєстрації.</p>
             </div>
             <div className="mx-auto w-full max-w-md py-4 md:py-0">
-              <TabletMockup />
+              <TabletMockup image={availableProducts[0]?.gallery[0]} />
             </div>
           </div>
         </div>
@@ -77,7 +93,9 @@ export default function NotebooksPage() {
             {availableProducts.map((product) => (
               <ProductCard key={product.id} product={product} onDownload={handleDownload} instructions={notebookInstructions} />
             ))}
-            {availableProducts.length === 0 && (
+            {catalogError && <p role="alert" className="rounded-3xl bg-white p-10 text-center text-slate-600">Не вдалося завантажити каталог. Спробуйте оновити сторінку.</p>}
+            {!products && !catalogError && <p className="text-center text-slate-600">Завантаження каталогу…</p>}
+            {products && availableProducts.length === 0 && (
               <p className="rounded-3xl border border-dashed border-purple-200 bg-white p-10 text-center text-slate-600">Нові макети вже готуються. Завітайте трохи згодом.</p>
             )}
           </div>
@@ -100,7 +118,7 @@ export default function NotebooksPage() {
 
       <footer className="bg-[#211437] px-5 py-8 text-center text-sm text-purple-100/75 sm:px-8">
         <a href="/" className="inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Повернутися на головну</a>
-        <p className="mt-3">© {new Date().getFullYear()} ЗВИЧАЇКА · <a className="underline underline-offset-4 hover:text-white" href="/privacy">Політика конфіденційності</a></p>
+        <p className="mt-3">© {new Date().getFullYear()} ЗВИЧАЇКА · <a className="underline underline-offset-4 hover:text-white" href="/privacy">Політика конфіденційності</a> · <a className="underline underline-offset-4 hover:text-white" href="/notebooks-admin">Керування блокнотами</a></p>
       </footer>
 
       <p className="sr-only" role="status" aria-live="polite">{notice}</p>
