@@ -41,7 +41,7 @@ const PackagesSection = memo(() => {
   return (
     <div
       id="packages"
-      className="py-4 bg-gradient-to-b from-white to-purple-50"
+      className="scroll-mt-20 py-4 bg-gradient-to-b from-white to-purple-50"
     >
       <div className="max-w-7xl mx-auto px-6">
         <motion.div

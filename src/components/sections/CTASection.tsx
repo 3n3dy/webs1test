@@ -33,7 +33,7 @@ export const CTASection = memo(() => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
-          <h3 className="text-2xl md:text-3xl font-semibold mb-8 text-purple-200">
+          <h3 id="contacts" className="scroll-mt-24 text-2xl md:text-3xl font-semibold mb-8 text-purple-200">
             Контакти
           </h3>
 
