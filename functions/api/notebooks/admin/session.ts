@@ -1,7 +1,7 @@
-import { authenticated, clearSessionCookie, configured, json, passwordMatches, readLimited, sameOrigin, sessionCookie, type NotebookContext } from "../../../../src/server/notebooks";
+import { authenticated, clearSessionCookie, configured, json, passwordMatches, passwordReady, readLimited, sameOrigin, sessionCookie, type NotebookContext } from "../../../../src/server/notebooks";
 
 export async function onRequest({ request, env }: NotebookContext) {
-  if (request.method === "GET") return json({ configured: configured(env), authenticated: await authenticated(request, env), storageReady: Boolean(env.NOTEBOOKS_BUCKET), passwordReady: (env.NOTEBOOKS_ADMIN_PASSWORD?.length ?? 0) >= 24 });
+  if (request.method === "GET") return json({ configured: configured(env), authenticated: await authenticated(request, env), storageReady: Boolean(env.NOTEBOOKS_BUCKET), passwordReady: passwordReady(env) });
   if (!sameOrigin(request)) return json({ error: "Доступ заборонено" }, 403);
   if (request.method === "DELETE") {
     const response = json({ ok: true });
