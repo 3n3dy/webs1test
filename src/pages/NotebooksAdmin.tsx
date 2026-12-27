@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import NotebookPageEditor from "./NotebookPageEditor";
+import NotebookBatchUpload, { type UploadGroup } from "./NotebookBatchUpload";
 import type { NotebookProduct } from "../data/notebooks";
 import { notebookCatalogError, prepareNotebookProducts } from "../utils/notebookCatalog";
 
@@ -33,6 +34,7 @@ export default function NotebooksAdmin() {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const uploadedFiles = useRef(new WeakMap<File, string>());
 
   const load = async () => {
     const data = await api("catalog");
@@ -120,6 +122,50 @@ export default function NotebooksAdmin() {
     finally { setBusy(false); }
   };
 
+  const uploadBatch = async (groups: UploadGroup[]) => {
+    const current = products.find(item => item.id === selected);
+    if (!current) { setMessage("Спочатку оберіть макет."); return false; }
+    if (groups.length === 1 && current.gallery.filter(image => image.src).length + groups[0].images.length > 12) {
+      setMessage("До одного макета можна додати до 12 зображень."); return false;
+    }
+    setBusy(true); setMessage("");
+    const send = async (file: File, pdf: boolean) => {
+      const cached = uploadedFiles.current.get(file);
+      if (cached) return cached;
+      const result = await api("upload", { method: "POST", body: file });
+      if (pdf !== (result.contentType === "application/pdf")) throw new Error(`Невірний тип файлу: ${file.name}`);
+      uploadedFiles.current.set(file, result.url);
+      return result.url as string;
+    };
+    try {
+      const uploaded = [];
+      for (const group of groups) {
+        const pdf = group.pdf ? await send(group.pdf, true) : undefined;
+        const images = [];
+        for (const image of group.images) images.push({ src: await send(image, false), alt: "" });
+        uploaded.push({ pdf, images, title: group.pdf?.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 120) });
+      }
+      if (groups.length === 1) {
+        const group = uploaded[0];
+        setProducts(items => items.map(item => item.id !== current.id ? item : {
+          ...item, downloadLink: group.pdf ?? item.downloadLink,
+          gallery: [...item.gallery.filter(image => image.src), ...group.images],
+        }));
+      } else {
+        const drafts = uploaded.map(group => ({
+          ...emptyProduct(), title: group.title || "Новий макет", downloadLink: group.pdf ?? "",
+          gallery: group.images.length ? group.images : [{ src: "", alt: "" }],
+        }));
+        setProducts(items => [...items, ...drafts]); setSelected(drafts[0].id);
+      }
+      setDirty(true); setMessage("Файли додано. Перевірте макети та збережіть каталог.");
+      return true;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Не вдалося завантажити файли");
+      return false;
+    } finally { setBusy(false); }
+  };
+
   const logout = async () => {
     if ((dirty || pageDirty) && !window.confirm("Вийти без збереження змін?")) return;
     setBusy(true);
@@ -179,6 +225,7 @@ export default function NotebooksAdmin() {
                 <label className="block font-semibold">Формат<input className={field} maxLength={100} value={product.format} onChange={(e) => update(product.id, { format: e.target.value })} /></label>
                 <label className="block font-semibold">Орієнтація<input className={field} maxLength={100} value={product.orientation} onChange={(e) => update(product.id, { orientation: e.target.value })} /></label>
               </div>
+              <NotebookBatchUpload onUpload={uploadBatch} disabled={busy} />
               <div className="space-y-2">
               <label className="block text-sm font-semibold text-purple-800">Завантажити PDF із комп’ютера<input className="mt-2 block max-w-full text-sm" type="file" accept="application/pdf" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "pdf", (url) => update(product.id, { downloadLink: url })); e.target.value = ""; }} /></label>
               {product.downloadLink && <p className="text-sm text-emerald-700">PDF додано</p>}
