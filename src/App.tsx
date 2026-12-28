@@ -17,7 +17,7 @@ const KnowledgeBaseLanding = () => {
   const hasOpenModal = isProjectInfoOpen || isContactModalOpen;
 
   return (
-    <div className="w-full">
+    <div className="site-page w-full">
       <Header />
       <HeroSection
         isProjectInfoOpen={isProjectInfoOpen}

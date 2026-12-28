@@ -77,11 +77,11 @@ const ProjectInfoModal = memo(({ open, onOpenChange, onOpenContact }: ProjectInf
 
         <Dialog.Content className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div
-            className="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl"
+            className="bg-white rounded-3xl max-w-4xl w-full site-modal-panel max-h-[85dvh] flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex-shrink-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-4 md:p-6 rounded-t-3xl flex items-center justify-between">
+            <div className="site-modal-header flex-shrink-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-4 md:p-6 rounded-t-3xl flex items-center justify-between">
               <Dialog.Title className="text-base md:text-xl font-semibold flex items-center gap-3">
                 <Zap className="w-6 h-6 md:w-8 md:h-8" />
                 <span className="hidden sm:inline">
@@ -102,7 +102,7 @@ const ProjectInfoModal = memo(({ open, onOpenChange, onOpenContact }: ProjectInf
             </Dialog.Description>
 
             {/* Увесь контент + footer — скролиться разом */}
-            <div className="overflow-y-auto flex-1 p-4 md:p-8 space-y-6 text-gray-700 leading-relaxed">
+            <div className="site-modal-body overflow-y-auto flex-1 p-4 md:p-8 space-y-6 text-gray-700 leading-relaxed">
 
               <section>
                 <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-3">

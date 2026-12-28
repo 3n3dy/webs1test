@@ -81,11 +81,11 @@ const AboutAuthorModal = memo(() => {
         <Dialog.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]" />
         <Dialog.Content className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div
-            className="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl"
+            className="bg-white rounded-3xl max-w-4xl w-full site-modal-panel max-h-[85dvh] flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Sticky Header */}
-            <div className="flex-shrink-0 text-white bg-gradient-to-r from-purple-600 to-pink-600 p-6 rounded-t-3xl flex items-center justify-between">              <Dialog.Title className="text-3xl font-semibold flex items-center gap-3">
+            <div className="site-modal-header flex-shrink-0 text-white bg-gradient-to-r from-purple-600 to-pink-600 p-6 rounded-t-3xl flex items-center justify-between">              <Dialog.Title className="text-3xl font-semibold flex items-center gap-3">
                 <Award className="w-8 h-8" />
                 Про мене та чому з'явилася «Звичаїка»
               </Dialog.Title>
@@ -102,7 +102,7 @@ const AboutAuthorModal = memo(() => {
 
 
             {/* Content */}
-               <div className="overflow-y-auto flex-1 p-8 space-y-6">
+               <div className="site-modal-body overflow-y-auto flex-1 p-8 space-y-6">
 
               {/* Вступ */}
               <section>

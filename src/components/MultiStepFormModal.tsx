@@ -126,11 +126,11 @@ const MultiStepFormModal = memo(
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl"
+            className="bg-white rounded-3xl max-w-2xl w-full site-modal-panel max-h-[90dvh] overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-3xl flex items-center justify-between z-10">
+            <div className="site-modal-header sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-3xl flex items-center justify-between z-10">
               <div>
                 <h2 className="text-3xl font-semibold mb-1">
                   Діагностика компанії
@@ -157,7 +157,7 @@ const MultiStepFormModal = memo(
 
             <div
               ref={scrollContainerRef}
-              className="p-6 overflow-y-auto max-h-[calc(90vh-220px)]"
+              className="site-modal-body p-6 flex-1"
             >
               <AnimatePresence mode="wait">
                 {/* БЛОК 1: Ідентифікація */}
@@ -389,7 +389,7 @@ const MultiStepFormModal = memo(
                 className="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] overflow-y-auto shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-3xl flex items-center justify-between z-10">
+                <div className="site-modal-header sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-3xl flex items-center justify-between z-10">
                   <h2 className="text-3xl font-semibold flex items-center gap-3">
                     <FileText className="w-8 h-8" />
                     Політика конфіденційності

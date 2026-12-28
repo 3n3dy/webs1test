@@ -14,11 +14,11 @@ export const PrivacyModal = ({ isOpen, onClose }: PrivacyModalProps) => {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl"
+        className="bg-white rounded-3xl max-w-4xl w-full site-modal-panel max-h-[85dvh] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-       <div className="flex-shrink-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-3xl flex items-center justify-between z-10">
+       <div className="site-modal-header flex-shrink-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-3xl flex items-center justify-between z-10">
       <h2 className="text-3xl font-semibold flex items-center gap-3">
         <FileText className="w-8 h-8" />
         Політика конфіденційності
@@ -32,7 +32,7 @@ export const PrivacyModal = ({ isOpen, onClose }: PrivacyModalProps) => {
     </div>
 
         {/* Content */}
-        <div className="overflow-y-auto flex-1 p-8 space-y-6 text-gray-700 leading-relaxed">
+        <div className="site-modal-body overflow-y-auto flex-1 p-8 space-y-6 text-gray-700 leading-relaxed">
           <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-2xl border-l-4 border-purple-600">
             <p className="text-lg text-gray-800">
               Ми цінуємо вашу довіру та дбаємо про безпеку вашої інформації.

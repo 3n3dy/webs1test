@@ -79,6 +79,12 @@ const HeroSection = memo(({
       hidden: getHeroLetterTransform(index, isMobile),
     }));
   }, []);
+  const heroWords = useMemo(() => {
+    return HERO_TITLE.split(" ").map((word, index, words) => {
+      const offset = words.slice(0, index).reduce((length, previous) => length + previous.length + 1, 0);
+      return heroLetters.slice(offset, offset + word.length);
+    });
+  }, [heroLetters]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouseRef = useRef(OFFSCREEN_POINTER_POSITION);
   const animationFrameRef = useRef<number | null>(null);
@@ -289,7 +295,7 @@ const HeroSection = memo(({
   };
 
   return (
-    <div className="-mt-8 relative min-h-screen bg-gradient-to-br from-slate-900 via-purple-800 to-pink-800 overflow-hidden">
+    <div className="site-home-hero relative bg-gradient-to-br from-slate-900 via-purple-800 to-pink-800 overflow-hidden">
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full"
@@ -297,7 +303,7 @@ const HeroSection = memo(({
       />
 
       <div
-        className="relative z-10 flex items-center justify-center min-h-screen px-4"
+        className="site-home-hero-content site-shell relative z-10 flex items-center justify-center"
         style={{ pointerEvents: "none" }}
       >
         <div
@@ -315,25 +321,25 @@ const HeroSection = memo(({
               variants={HERO_LETTER_VARIANTS}
               className="text-center w-full overflow-visible"
             >
-              <h1 className="text-[5vw] sm:text-[6vw] md:text-5xl lg:text-6xl xl:text-7xl font-semibold text-white mb-4 md:mb-6 leading-tight flex justify-center items-center whitespace-nowrap overflow-visible">
-                {heroLetters.map(({ char, hidden }, index) => (
-                  <motion.span
-                    key={index}
-                    style={{ display: "inline-block", whiteSpace: "pre" }}
-                    variants={{
-                      hidden,
-                      visible: {
-                        opacity: 1,
-                        x: 0,
-                        y: 0,
-                        rotate: 0,
-                        scale: 1,
-                        transition: SPRING_LETTER_TRANSITION,
-                      },
-                    }}
-                  >
-                    {char}
-                  </motion.span>
+              <h1 className="site-home-title font-semibold text-white mb-4 leading-tight flex flex-wrap justify-center items-center">
+                {heroWords.map((letters, wordIndex) => (
+                  <span key={wordIndex} className="inline-block whitespace-nowrap">
+                    {letters.map(({ char, hidden }, letterIndex) => (
+                      <motion.span
+                        key={letterIndex}
+                        style={{ display: "inline-block" }}
+                        variants={{
+                          hidden,
+                          visible: {
+                            opacity: 1, x: 0, y: 0, rotate: 0, scale: 1,
+                            transition: SPRING_LETTER_TRANSITION,
+                          },
+                        }}
+                      >
+                        {char}
+                      </motion.span>
+                    ))}
+                  </span>
                 ))}
               </h1>
 
@@ -346,7 +352,7 @@ const HeroSection = memo(({
                 {HERO_SUBTITLES.map((line, index) => (
                   <p
                     key={line}
-                    className={`text-sm sm:text-base md:text-2xl lg:text-3xl font-medium md:font-semibold text-purple-200 tracking-normal whitespace-normal md:whitespace-nowrap ${
+                    className={`text-sm sm:text-base md:text-2xl lg:text-3xl font-medium md:font-semibold text-purple-200 tracking-normal whitespace-normal ${
                       index === 0
                         ? "xl:text-4xl"
                         : "mt-4 sm:mt-6 md:mt-8 xl:text-3xl"
