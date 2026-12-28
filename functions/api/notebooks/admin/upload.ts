@@ -7,7 +7,9 @@ export async function onRequestPost({ request, env }: NotebookContext) {
   if (!body?.byteLength) return json({ error: "Файл порожній або перевищує 15 МБ" }, 400);
   const bytes = new Uint8Array(body);
   const ascii = (start: number, end: number) => String.fromCharCode(...bytes.slice(start, end));
-  const kind = ascii(0, 5) === "%PDF-" ? ["pdf", "application/pdf"]
+  // PDF headers can occur after a short leading prefix.
+  const pdfHeader = bytes[0] !== 0x89 && bytes[0] !== 0xff && ascii(0, 4) !== "RIFF" && ascii(0, Math.min(1024, bytes.length)).match(/%PDF-\d\.\d/);
+  const kind = pdfHeader ? ["pdf", "application/pdf"]
     : bytes[0] === 0x89 && ascii(1, 4) === "PNG" && bytes[4] === 0x0d ? ["png", "image/png"]
       : bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff ? ["jpg", "image/jpeg"]
         : ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP" ? ["webp", "image/webp"] : null;

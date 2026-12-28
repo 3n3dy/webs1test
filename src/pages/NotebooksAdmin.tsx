@@ -112,11 +112,13 @@ export default function NotebooksAdmin() {
     finally { setBusy(false); }
   };
 
-  const upload = async (file: File, kind: "pdf" | "image", apply: (url: string) => void) => {
+  const upload = async (file: File, kind: "template" | "image", apply: (url: string) => void) => {
     setBusy(true); setMessage("");
     try {
       const result = await api("upload", { method: "POST", body: file });
-      if ((kind === "pdf") !== (result.contentType === "application/pdf")) throw new Error(kind === "pdf" ? "Оберіть файл PDF" : "Оберіть зображення");
+      if (kind === "template" ? !["application/pdf", "image/png"].includes(result.contentType) : !result.contentType.startsWith("image/")) {
+        throw new Error(kind === "template" ? "Оберіть файл PDF або PNG" : "Оберіть зображення");
+      }
       apply(result.url); setMessage("Файл завантажено. Збережіть каталог, щоб опублікувати зміни.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Не вдалося завантажити файл"); }
     finally { setBusy(false); }
@@ -129,31 +131,34 @@ export default function NotebooksAdmin() {
       setMessage("До одного макета можна додати до 12 зображень."); return false;
     }
     setBusy(true); setMessage("");
-    const send = async (file: File, pdf: boolean) => {
+    const send = async (file: File, template: boolean) => {
       const cached = uploadedFiles.current.get(file);
       if (cached) return cached;
       const result = await api("upload", { method: "POST", body: file });
-      if (pdf !== (result.contentType === "application/pdf")) throw new Error(`Невірний тип файлу: ${file.name}`);
+      if (template ? !["application/pdf", "image/png"].includes(result.contentType) : !result.contentType.startsWith("image/")) throw new Error(`Невірний тип файлу: ${file.name}`);
       uploadedFiles.current.set(file, result.url);
       return result.url as string;
     };
     try {
       const uploaded = [];
       for (const group of groups) {
-        const pdf = group.pdf ? await send(group.pdf, true) : undefined;
+        const template = group.template ? await send(group.template, true) : undefined;
         const images = [];
         for (const image of group.images) images.push({ src: await send(image, false), alt: "" });
-        uploaded.push({ pdf, images, title: group.pdf?.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 120) });
+        if (!images.length && template && /\.png$/i.test(template)) images.push({ src: template, alt: "" });
+        uploaded.push({ template, images, title: group.template?.name.replace(/\.(pdf|png)$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 120) });
       }
       if (groups.length === 1) {
         const group = uploaded[0];
         setProducts(items => items.map(item => item.id !== current.id ? item : {
-          ...item, downloadLink: group.pdf ?? item.downloadLink,
+          ...item, downloadLink: group.template ?? item.downloadLink,
+          format: group.template && /\.png$/i.test(group.template) ? "PNG" : item.format,
           gallery: [...item.gallery.filter(image => image.src), ...group.images],
         }));
       } else {
         const drafts = uploaded.map(group => ({
-          ...emptyProduct(), title: group.title || "Новий макет", downloadLink: group.pdf ?? "",
+          ...emptyProduct(), title: group.title || "Новий макет", downloadLink: group.template ?? "",
+          format: group.template && /\.png$/i.test(group.template) ? "PNG" : "PDF",
           gallery: group.images.length ? group.images : [{ src: "", alt: "" }],
         }));
         setProducts(items => [...items, ...drafts]); setSelected(drafts[0].id);
@@ -227,14 +232,15 @@ export default function NotebooksAdmin() {
               </div>
               <NotebookBatchUpload onUpload={uploadBatch} disabled={busy} />
               <div className="space-y-2">
-              <label className="block text-sm font-semibold text-purple-800">Завантажити PDF із комп’ютера<input className="mt-2 block max-w-full text-sm" type="file" accept="application/pdf" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "pdf", (url) => update(product.id, { downloadLink: url })); e.target.value = ""; }} /></label>
-              {product.downloadLink && <p className="text-sm text-emerald-700">PDF додано</p>}
+              <label className="block text-sm font-semibold text-purple-800">Завантажити файл макета PDF або PNG<input className="mt-2 block max-w-full text-sm" type="file" accept="application/pdf,image/png,.pdf,.png" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "template", (url) => update(product.id, { downloadLink: url, ...(/\.png$/i.test(url) && product.format === "PDF" ? { format: "PNG" } : {}), ...(/\.png$/i.test(url) && !product.gallery.some(image => image.src) ? { gallery: [{ src: url, alt: "" }] } : {}) })); e.target.value = ""; }} /></label>
+              {product.downloadLink && <p className="text-sm text-emerald-700">Файл макета додано</p>}
               <details className="text-sm text-slate-600">
                 <summary className="cursor-pointer">Або використати посилання Google Drive</summary>
                 <input aria-label="Посилання Google Drive" className={field} value={product.downloadLink} onChange={(e) => update(product.id, { downloadLink: e.target.value })} />
               </details>
               </div>
               <h2 className="pt-2 text-xl font-bold">Зображення для перегляду</h2>
+              <p className="text-sm text-slate-600">Обкладинка необов’язкова. Для PNG можна використати сам файл макета.</p>
               {product.gallery.map((image, index) => <div key={index} className="rounded-xl border border-slate-200 p-3">
                 {image.src && <img src={image.src} alt={image.alt} className="mb-3 max-h-40 max-w-full rounded-lg object-contain" />}
                 <label className="mt-2 block text-sm font-semibold">Опис зображення (необов’язково)<input className={field} maxLength={200} value={image.alt} onChange={(e) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, alt: e.target.value } : g) })} /></label>
