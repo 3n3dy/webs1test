@@ -11,6 +11,7 @@ export type NotebookProduct = {
   format: string;
   orientation: string;
   downloadLink: string;
+  files?: { url: string; name: string }[];
   gallery: NotebookGalleryImage[];
   active: boolean;
 };

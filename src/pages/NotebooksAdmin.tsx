@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import NotebookPageEditor from "./NotebookPageEditor";
-import NotebookBatchUpload, { type UploadGroup } from "./NotebookBatchUpload";
+import NotebookBatchUpload, { type NotebookBatch } from "./NotebookBatchUpload";
 import type { NotebookProduct } from "../data/notebooks";
-import { MAX_PREVIEW_IMAGES, notebookCatalogError, prepareNotebookProducts } from "../utils/notebookCatalog";
+import { MAX_PREVIEW_IMAGES, MAX_NOTEBOOK_FILES, notebookFiles, replacePrimaryFile, notebookCatalogError, prepareNotebookProducts } from "../utils/notebookCatalog";
 
 const base = "/api/notebooks/admin";
 const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-100";
@@ -124,10 +124,14 @@ export default function NotebooksAdmin() {
     finally { setBusy(false); }
   };
 
-  const uploadBatch = async (groups: UploadGroup[]) => {
+  const uploadBatch = async ({ templates, images }: NotebookBatch) => {
     const current = products.find(item => item.id === selected);
     if (!current) { setMessage("Спочатку оберіть макет."); return false; }
-    if (groups.length === 1 && groups[0].images.length > 0 && current.gallery.filter(image => image.src).length + groups[0].images.length > MAX_PREVIEW_IMAGES) {
+    const existing = notebookFiles(current);
+    if (existing.length + templates.length > MAX_NOTEBOOK_FILES) {
+      setMessage("До одного макета можна додати до 50 файлів."); return false;
+    }
+    if (current.gallery.filter(image => image.src).length + images.length > MAX_PREVIEW_IMAGES) {
       setMessage("До одного макета можна додати до 3 зображень."); return false;
     }
     setBusy(true); setMessage("");
@@ -135,35 +139,27 @@ export default function NotebooksAdmin() {
       const cached = uploadedFiles.current.get(file);
       if (cached) return cached;
       const result = await api("upload", { method: "POST", body: file });
-      if (template ? !["application/pdf", "image/png"].includes(result.contentType) : !result.contentType.startsWith("image/")) throw new Error(`Невірний тип файлу: ${file.name}`);
+      if (template ? !["application/pdf", "image/png"].includes(result.contentType) : !result.contentType.startsWith("image/")) throw new Error("Невірний тип файлу: " + file.name);
       uploadedFiles.current.set(file, result.url);
       return result.url as string;
     };
     try {
-      const uploaded = [];
-      for (const group of groups) {
-        const template = group.template ? await send(group.template, true) : undefined;
-        const images = [];
-        for (const image of group.images) images.push({ src: await send(image, false), alt: "" });
-        if (!images.length && template && /\.png$/i.test(template) && (groups.length > 1 || !current.gallery.some(image => image.src))) images.push({ src: template, alt: "" });
-        uploaded.push({ template, images, title: group.template?.name.replace(/\.(pdf|png)$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 120) });
-      }
-      if (groups.length === 1) {
-        const group = uploaded[0];
-        setProducts(items => items.map(item => item.id !== current.id ? item : {
-          ...item, downloadLink: group.template ?? item.downloadLink,
-          format: group.template && /\.png$/i.test(group.template) ? "PNG" : item.format,
-          gallery: [...item.gallery.filter(image => image.src), ...group.images],
-        }));
-      } else {
-        const drafts = uploaded.map(group => ({
-          ...emptyProduct(), title: group.title || "Новий макет", downloadLink: group.template ?? "",
-          format: group.template && /\.png$/i.test(group.template) ? "PNG" : "PDF",
-          gallery: group.images.length ? group.images : [{ src: "", alt: "" }],
-        }));
-        setProducts(items => [...items, ...drafts]); setSelected(drafts[0].id);
-      }
-      setDirty(true); setMessage("Файли додано. Перевірте макети та збережіть каталог.");
+      const files = [];
+      for (const file of templates) files.push({ url: await send(file, true), name: file.name.slice(0, 200) });
+      const previews = [];
+      for (const image of images) previews.push({ src: await send(image, false), alt: "" });
+      setProducts(items => items.map(item => {
+        if (item.id !== current.id) return item;
+        const allFiles = [...notebookFiles(item), ...files];
+        const gallery = [...item.gallery.filter(image => image.src), ...previews];
+        if (!gallery.length && files.length && /\.png$/i.test(files[0].url)) gallery.push({ src: files[0].url, alt: "" });
+        return {
+          ...item, files: allFiles, downloadLink: allFiles[0]?.url ?? "",
+          format: !existing.length && files.length && /\.png$/i.test(files[0].url) ? "PNG" : item.format,
+          gallery,
+        };
+      }));
+      setDirty(true); setMessage("Файли додано до поточного макета. Збережіть каталог.");
       return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Не вдалося завантажити файли");
@@ -232,13 +228,23 @@ export default function NotebooksAdmin() {
               </div>
               <NotebookBatchUpload onUpload={uploadBatch} disabled={busy} />
               <div className="space-y-2">
-              <label className="block text-sm font-semibold text-purple-800">Завантажити файл макета PDF або PNG<input className="mt-2 block max-w-full text-sm" type="file" accept="application/pdf,image/png,.pdf,.png" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "template", (url) => update(product.id, { downloadLink: url, ...(/\.png$/i.test(url) && product.format === "PDF" ? { format: "PNG" } : {}), ...(/\.png$/i.test(url) && !product.gallery.some(image => image.src) ? { gallery: [{ src: url, alt: "" }] } : {}) })); e.target.value = ""; }} /></label>
+              <label className="block text-sm font-semibold text-purple-800">Завантажити файл макета PDF або PNG<input className="mt-2 block max-w-full text-sm" type="file" accept="application/pdf,image/png,.pdf,.png" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "template", (url) => update(product.id, { ...replacePrimaryFile(product, url, file.name.slice(0, 200)), ...(/\.png$/i.test(url) && product.format === "PDF" ? { format: "PNG" } : {}), ...(/\.png$/i.test(url) && !product.gallery.some(image => image.src) ? { gallery: [{ src: url, alt: "" }] } : {}) })); e.target.value = ""; }} /></label>
               {product.downloadLink && <p className="text-sm text-emerald-700">Файл макета додано</p>}
               <details className="text-sm text-slate-600">
                 <summary className="cursor-pointer">Або використати посилання Google Drive</summary>
-                <input aria-label="Посилання Google Drive" className={field} value={product.downloadLink} onChange={(e) => update(product.id, { downloadLink: e.target.value })} />
+                <input aria-label="Посилання Google Drive" className={field} value={product.downloadLink} onChange={(e) => update(product.id, replacePrimaryFile(product, e.target.value, product.files?.[0]?.name ?? product.title ?? "Макет"))} />
               </details>
               </div>
+              {notebookFiles(product).length > 0 && <div className="space-y-2">
+                <h2 className="text-lg font-bold">Файли цього макета</h2>
+                {notebookFiles(product).map((file, index) => <div key={file.url} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3">
+                  <span className="break-all text-sm">{file.name}</span>
+                  <button type="button" className={secondary} onClick={() => {
+                    const remaining = notebookFiles(product).filter((_, i) => i !== index);
+                    update(product.id, { files: remaining, downloadLink: remaining[0]?.url ?? "" });
+                  }}>Прибрати файл</button>
+                </div>)}
+              </div>}
               <h2 className="pt-2 text-xl font-bold">Зображення для перегляду</h2>
               <p className="text-sm text-slate-600">Додайте до 3 PNG із комп’ютера. Можна вибрати кілька файлів одночасно.</p>
               {product.gallery.filter(image => image.src).map((image, index) => <div key={index} className="rounded-xl border border-slate-200 p-3">
@@ -256,7 +262,7 @@ export default function NotebooksAdmin() {
                     if (files.length > remaining || files.some(file => !/\.png$/i.test(file.name))) {
                       setMessage(`Оберіть до ${remaining} файлів PNG.`); return;
                     }
-                    if (files.length) void uploadBatch([{ images: files }]);
+                    if (files.length) void uploadBatch({ templates: [], images: files });
                   }} />
               </label>}
               <label className="flex items-center gap-3 font-semibold"><input type="checkbox" checked={product.active} onChange={(e) => update(product.id, { active: e.target.checked })} /> Показувати на сайті</label>
