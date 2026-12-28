@@ -40,10 +40,7 @@ export function prepareNotebookProducts(products: NotebookProduct[]): NotebookPr
     }
     return {
       ...product, title: product.title.trim(),
-      gallery: gallery.map((image, index) => ({
-        ...image,
-        alt: image.alt.trim() || `Перегляд «${product.title.trim() || "Макет"}», зображення ${index + 1}`.slice(0, 200),
-      })),
+      gallery,
     };
   });
 }
@@ -54,15 +51,15 @@ export function notebookCatalogError(value: unknown): string | null {
   for (const item of value) {
     if (!item || typeof item !== "object") return "Некоректний макет.";
     const p = item as NotebookProduct;
-    const bounded = (s: unknown, max: number) => typeof s === "string" && s.trim().length > 0 && s.length <= max;
+    const bounded = (s: unknown, max: number) => typeof s === "string" && s.length <= max;
     if (typeof p.id !== "string" || !/^[a-z0-9-]{1,80}$/.test(p.id) || ids.has(p.id)) return "Некоректний або повторний ідентифікатор макета.";
     ids.add(p.id);
-    const name = bounded(p.title, 120) ? `«${p.title}»` : "Новий макет";
-    if (!bounded(p.title, 120)) return `${name} — вкажіть назву.`;
+    const name = bounded(p.title, 120) && p.title.trim() ? `«${p.title}»` : "Новий макет";
+    if (!bounded(p.title, 120)) return `${name} — перевірте назву.`;
     if (!["Блокнот", "Шаблон сторінки"].includes(p.type) || typeof p.active !== "boolean") return `${name} — перевірте тип макета.`;
-    if (typeof p.description !== "string" || p.description.length > 2000 || (p.active && !bounded(p.description, 2000))) return `${name} — додайте опис.`;
+    if (typeof p.description !== "string" || p.description.length > 2000) return `${name} — перевірте опис.`;
     if (!bounded(p.format, 100) || !bounded(p.orientation, 100)) return `${name} — перевірте формат та орієнтацію.`;
-    if (typeof p.downloadLink !== "string" || ((p.active || p.downloadLink) && !fileType(p.downloadLink, "template") && !driveLink(p.downloadLink))) return `${name} — завантажте PDF або PNG із комп’ютера.`;
+    if (typeof p.downloadLink !== "string" || (p.downloadLink && !fileType(p.downloadLink, "template") && !driveLink(p.downloadLink))) return `${name} — завантажте PDF або PNG із комп’ютера.`;
     if (p.files !== undefined) {
       if (!Array.isArray(p.files) || p.files.length > MAX_NOTEBOOK_FILES ||
         !p.files.every(file => file && bounded(file.name, 200) && typeof file.url === "string" &&

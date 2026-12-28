@@ -37,12 +37,12 @@ export async function readNotebookPage(bucket: NonNullable<NotebookEnv["NOTEBOOK
 export function validNotebookPage(value: unknown): value is NotebookPageContent {
   if (!value || typeof value !== "object") return false;
   const p = value as NotebookPageContent;
-  const text = (v: unknown) => typeof v === "string" && v.trim().length > 0 && v.length <= 3000;
+  const text = (v: unknown) => typeof v === "string" && v.length <= 3000;
   const fields = (v: unknown, keys: string[]) => Boolean(v && typeof v === "object" && keys.every(k => text((v as Record<string, unknown>)[k])));
-  const list = (v: unknown) => Array.isArray(v) && v.length > 0 && v.length <= 30 && v.every(text);
+  const list = (v: unknown) => Array.isArray(v) && v.length <= 30 && v.every(text);
   return fields(p.hero, ["label", "title", "description", "button", "note"])
     && fields(p.guide, ["label", "title", "description", "platformTitle", "platformDescription"])
-    && Array.isArray(p.guide.steps) && p.guide.steps.length > 0 && p.guide.steps.length <= 12
+    && Array.isArray(p.guide.steps) && p.guide.steps.length <= 12
     && p.guide.steps.every(s => fields(s, ["title", "description"])) && list(p.guide.apps)
     && text(p.guide.platformNote) && fields(p.guide.print, ["title", "description", "note"])
     && fields(p.catalog, ["label", "title", "description", "empty"])
