@@ -1,0 +1,158 @@
+/* The intro can grow with its content, including at zoom and with longer edited text. */
+.notebook-intro {
+  --intro-space: clamp(12px, 2.4svh, 26px);
+}
+
+.notebook-hero-inner {
+  padding-block: clamp(12px, 2svh, 22px) var(--intro-space);
+}
+
+.notebook-hero-content {
+  padding-top: clamp(16px, 3.5svh, 36px);
+}
+
+.notebook-hero-title {
+  margin-top: clamp(8px, 1.5svh, 16px);
+  font-size: clamp(1.65rem, min(4.2vw, 5.2svh), 2.8rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.notebook-hero-description {
+  margin-top: clamp(8px, 1.5svh, 16px);
+  font-size: clamp(1rem, 2.15svh, 1.125rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.notebook-hero-button { margin-top: clamp(12px, 2svh, 22px); }
+.notebook-hero-note { margin-top: 8px; }
+
+.notebook-guide {
+  padding-block: var(--intro-space);
+}
+
+.notebook-guide-title {
+  margin-top: 4px;
+  font-size: clamp(1.4rem, 3.3svh, 1.875rem);
+  line-height: 1.2;
+}
+
+.notebook-guide-grid {
+  margin-top: var(--intro-space);
+  gap: clamp(8px, 1.5vw, 16px);
+}
+
+.notebook-guide-card {
+  padding: clamp(12px, 2svh, 20px);
+}
+
+.notebook-guide-card-title {
+  margin-top: 8px;
+  font-size: clamp(1rem, 2.1svh, 1.125rem);
+}
+
+.notebook-guide-platform {
+  margin-top: clamp(8px, 1.5svh, 16px);
+  padding: clamp(12px, 1.8svh, 20px);
+}
+
+@media (min-width: 768px) and (min-height: 600px) {
+  .notebook-intro {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notebook-guide {
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+}
+
+@media (min-width: 900px), (min-width: 700px) and (orientation: landscape) {
+  .notebook-guide-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .notebook-intro { --intro-space: 10px; }
+  .notebook-hero-inner { padding-block: 8px 12px; }
+  .notebook-hero-content { padding-top: 12px; }
+  .notebook-hero-title { font-size: clamp(1.65rem, 5svh, 2rem); }
+  .notebook-guide-card { padding: 12px; }
+}
+
+@media (min-width: 700px) and (max-height: 850px) {
+  .notebook-intro { --intro-space: 12px; }
+  .notebook-hero-inner { padding-block: 10px 14px; }
+  .notebook-hero-content { padding-top: 12px; }
+  .notebook-hero-title { margin-top: 8px; font-size: clamp(1.65rem, 4.5svh, 2.25rem); }
+  .notebook-hero-description { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
+  .notebook-hero-button { margin-top: 12px; padding-block: 8px; }
+  .notebook-hero-note { margin-top: 6px; }
+  .notebook-guide-title { font-size: 1.5rem; }
+  .notebook-guide-card { padding: 12px; }
+  .notebook-guide-card > span { width: 32px; height: 32px; }
+  .notebook-guide-card-title { margin-top: 6px; font-size: 1rem; }
+  .notebook-guide-card p, .notebook-guide-platform p { line-height: 1.3; }
+  .notebook-guide-platform { padding: 12px; }
+}
+
+@media (min-width: 900px) and (max-height: 1000px) {
+  .notebook-hero-inner { padding-block: 10px 16px; }
+  .notebook-hero-content { padding-top: 12px; }
+  .notebook-hero-title { font-size: clamp(1.75rem, 4.2svh, 2.5rem); margin-top: 8px; }
+  .notebook-hero-description { font-size: 1rem; line-height: 1.4; margin-top: 8px; }
+  .notebook-hero-button { margin-top: 12px; padding-block: 8px; }
+  .notebook-hero-note { margin-top: 6px; }
+  .notebook-guide { padding-block: 12px; }
+  .notebook-guide-title { font-size: 1.5rem; }
+  .notebook-guide-grid { margin-top: 12px; }
+  .notebook-guide-card { padding: 12px; }
+  .notebook-guide-card > span { width: 32px; height: 32px; }
+  .notebook-guide-card-title { margin-top: 6px; font-size: 1rem; }
+  .notebook-guide-card p, .notebook-guide-platform p { line-height: 1.3; }
+  .notebook-guide-platform { margin-top: 8px; padding: 12px; }
+}
+
+@media (min-width: 700px) and (max-width: 1100px) {
+  .notebook-hero-inner, .notebook-guide-inner { padding-inline: clamp(16px, 2.5vw, 28px); }
+}
+
+@media (min-width: 700px) and (max-width: 899px) {
+  .notebook-hero-inner { padding-block: 10px 16px; }
+  .notebook-hero-content { padding-top: 14px; }
+  .notebook-hero-title { font-size: 2rem; margin-top: 8px; }
+  .notebook-hero-description { font-size: 1rem; margin-top: 8px; line-height: 1.4; }
+  .notebook-hero-button { margin-top: 12px; padding-block: 8px; }
+  .notebook-guide { padding-block: 12px; }
+  .notebook-guide-grid { margin-top: 12px; }
+  .notebook-guide-card { padding: 12px; }
+  .notebook-guide-card-title { margin-top: 6px; font-size: 1rem; }
+  .notebook-guide-card p, .notebook-guide-platform p { line-height: 1.3; }
+  .notebook-guide-platform { margin-top: 8px; padding: 12px; }
+  .notebook-guide-platform > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 699px) {
+  .notebook-hero-inner { padding-block: 10px 16px; }
+  .notebook-hero-content { padding-top: 16px; }
+  .notebook-hero-title { font-size: clamp(1.55rem, 6.5vw, 2rem); margin-top: 8px; }
+  .notebook-hero-description { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
+  .notebook-hero-button { margin-top: 12px; padding-block: 8px; }
+  .notebook-guide { padding-block: 12px; }
+  .notebook-guide-grid { margin-top: 12px; }
+  .notebook-guide-card { padding: 12px; }
+  .notebook-guide-card-title { margin-top: 6px; font-size: 1rem; }
+  .notebook-guide-card p, .notebook-guide-platform p { line-height: 1.3; }
+  .notebook-guide-platform { margin-top: 8px; padding: 12px; }
+}
+
+@media (max-width: 400px) {
+  .notebook-hero-inner > div:first-child a {
+    padding-inline: 10px;
+    font-size: 0.75rem;
+    gap: 5px;
+  }
+}
