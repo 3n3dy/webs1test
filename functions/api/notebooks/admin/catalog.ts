@@ -1,4 +1,4 @@
-import { notebookCatalogError } from "../../../../src/utils/notebookCatalog";
+import { notebookCatalogError, previewLimitError } from "../../../../src/utils/notebookCatalog";
 import { authenticated, configured, json, readCatalog, readLimited, sameOrigin, validProducts, writeCatalog, type NotebookContext } from "../../../../src/server/notebooks";
 
 export async function onRequest({ request, env }: NotebookContext) {
@@ -13,6 +13,9 @@ export async function onRequest({ request, env }: NotebookContext) {
     if (!data || typeof data.revision !== "string" || !/^(initial|[a-f0-9]+)$/i.test(data.revision) || !validProducts(data.products)) {
       return json({ error: data && notebookCatalogError(data.products) || "Перевірте дані каталогу" }, 400);
     }
+    const previous = await readCatalog(env.NOTEBOOKS_BUCKET);
+    const limitError = previewLimitError(data.products, previous.products);
+    if (limitError) return json({ error: limitError }, 400);
     const saved = await writeCatalog(env.NOTEBOOKS_BUCKET, data.products, data.revision);
     if (!saved) return json({ error: "Каталог уже змінився. Оновіть сторінку перед збереженням" }, 409);
     return json({ revision: saved.etag });

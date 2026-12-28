@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MAX_PREVIEW_IMAGES } from "../utils/notebookCatalog";
 
 export type UploadGroup = { template?: File; images: File[] };
 
@@ -38,7 +39,7 @@ export default function NotebookBatchUpload({ onUpload, disabled }: {
     }
     const groups: UploadGroup[] = templates.length ? templates.map(template => ({ template, images: [] })) : [{ images: [] }];
     images.forEach((image, index) => groups[assignments[index] ?? 0]?.images.push(image));
-    if (groups.some(group => group.images.length > 12)) { setError("До одного макета можна додати до 12 зображень."); return; }
+    if (groups.some(group => group.images.length > MAX_PREVIEW_IMAGES)) { setError("До одного макета можна додати до 3 зображень."); return; }
     setError("");
     if (await onUpload(groups)) { setFiles([]); setAssignments({}); }
     else setError("Завантаження не завершено. Перевірте повідомлення у верхній частині панелі.");
