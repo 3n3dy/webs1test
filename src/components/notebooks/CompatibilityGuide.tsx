@@ -8,7 +8,7 @@ const iconStyle = "flex h-9 w-9 items-center justify-center rounded-xl bg-purple
 export default function CompatibilityGuide({ content }: { content: NotebookPageContent["guide"] }) {
   return (
     <section className="notebook-guide bg-white" aria-labelledby="how-it-works-title">
-      <div className="notebook-guide-inner mx-auto w-full max-w-6xl px-4 sm:px-8 lg:px-10">
+      <div className="notebook-guide-inner site-shell">
         <div className="notebook-guide-heading mx-auto max-w-2xl text-center">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-700">{content.label}</p>
           <h2 id="how-it-works-title" className="notebook-guide-title font-bold tracking-tight text-slate-950">
@@ -17,7 +17,7 @@ export default function CompatibilityGuide({ content }: { content: NotebookPageC
           <p className="mt-1.5 text-sm leading-5 text-slate-600 sm:text-base">{content.description}</p>
         </div>
 
-        <div className="notebook-guide-grid grid grid-cols-2">
+        <div className="notebook-guide-grid site-steps-grid">
           {content.steps.map(({ title, description }, index) => {
             const Icon = stepIcons[index % stepIcons.length];
             return <article key={index} className={card}>

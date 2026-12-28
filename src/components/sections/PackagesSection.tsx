@@ -41,19 +41,19 @@ const PackagesSection = memo(() => {
   return (
     <div
       id="packages"
-      className="scroll-mt-20 py-4 bg-gradient-to-b from-white to-purple-50"
+      className="site-section scroll-mt-20 bg-gradient-to-b from-white to-purple-50"
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="site-shell">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="site-section-heading text-center"
         >
-          <h2 className="text-5xl font-semibold text-gray-900 mb-5">
+          <h2 className="site-heading font-semibold text-gray-900 mb-5">
             Оберіть свій <span className="text-stone-600">шлях</span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-base sm:text-xl text-gray-600 max-w-3xl mx-auto">
             Від базової структури до повної автоматизації
           </p>
         </motion.div>
@@ -69,6 +69,9 @@ const PackagesSection = memo(() => {
 
           {activePackage !== null && (
             <div className="relative z-10 pt-10 pb-8 px-8">
+              <button type="button" onClick={() => setActivePackage(null)} className="absolute right-4 top-4 rounded-xl border border-white/30 px-3 py-2 text-sm text-white hover:bg-white/10">
+                Закрити
+              </button>
               <div className="flex items-center justify-center gap-4 mb-4">
                 <div className="w-16 h-0.5 bg-white/30"></div>
                 <span className="text-white/60 text-sm uppercase tracking-wider">
@@ -84,7 +87,8 @@ const PackagesSection = memo(() => {
           )}
 
           <div
-            className={`grid grid-cols-1 md:grid-cols-3 transition-all duration-500 ${activePackage !== null ? "gap-0" : "gap-8"
+            data-expanded={activePackage !== null}
+            className={`site-package-grid grid transition-all duration-500 ${activePackage !== null ? "gap-0" : "gap-8"
               } ${activePackage !== null ? "relative z-10" : ""}`}
           >
             {servicePackages.map((pkg: ServicePackage, pkgIndex) => {

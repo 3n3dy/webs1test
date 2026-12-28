@@ -10,7 +10,7 @@ export const Footer = memo(() => {
 
   return (
     <div className="bg-gradient-to-b from-gray-900 to-black text-white py-2">
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="site-shell">
         <div className="flex flex-col md:flex-row justify-center items-center gap-6">
           <button
             onClick={() => setIsFaqOpen(true)}

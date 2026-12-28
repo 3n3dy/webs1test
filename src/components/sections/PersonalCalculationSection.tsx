@@ -127,8 +127,8 @@ export const PersonalCalculationSection = memo(() => {
   };
 
   return (
-    <div className="py-16 bg-white pb-14">
-      <div className="max-w-4xl mx-auto px-6">
+    <div className="site-section bg-white">
+      <div className="site-shell">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

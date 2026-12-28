@@ -4,27 +4,27 @@ import { steps } from '../../data/process';
 
 export const ProcessSection = memo(() => {
   return (
-    <div className="py-16 bg-gradient-to-b from-purple-50 to-white">
-      <div className="max-w-7xl mx-auto px-6 pb-4">
+    <div className="site-section bg-gradient-to-b from-purple-50 to-white">
+      <div className="site-shell">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="site-section-heading text-center"
         >
-          <h2 className="text-5xl font-semibold text-gray-900 mb-6">
+          <h2 className="site-heading font-semibold text-gray-900 mb-6">
             Прозорий процес від ідеї до результату
           </h2>
-          <p className="text-xl text-gray-600">
+          <p className="text-base sm:text-xl text-gray-600">
             Замовте безкоштовну консультацію — ми проаналізуємо вашу ситуацію та запропонуємо рішення
           </p>
         </motion.div>
 
         <div className="relative">
           {/* Connecting line */}
-          <div className="hidden md:block absolute top-12 left-0 right-0 h-1 bg-gradient-to-r from-purple-200 via-purple-400 to-pink-400 translate-y-18"></div>
+          <div className="hidden min-[1160px]:block absolute top-12 left-0 right-0 h-1 bg-gradient-to-r from-purple-200 via-purple-400 to-pink-400 translate-y-18"></div>
 
-          <div className="grid md:grid-cols-5 gap-8 relative">
+          <div className="site-process-grid relative">
             {steps.map((step, index) => (
               <motion.div
                 key={index}

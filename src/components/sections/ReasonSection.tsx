@@ -7,15 +7,15 @@ export const ReasonsSection = memo(() => {
   const [activeReason, setActiveReason] = useState<number | null>(null);
 
   return (
-    <div className="py-14 bg-gradient-to-b from-purple-50 to-white">
-      <div className="max-w-7xl mx-auto px-6 pb-8">
+    <div className="site-section bg-gradient-to-b from-purple-50 to-white">
+      <div className="site-shell">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="site-section-heading text-center"
         >
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-gray-900 mb-6 text-center leading-tight">
+          <h2 className="site-heading font-semibold text-gray-900 mb-6 text-center leading-tight">
             6 причин чому варто впроваджувати проект{" "}
             <span className="text-purple-600 relative top-1 block sm:inline mt-2 sm:mt-0">
               ЗВИЧАЇКА
@@ -23,7 +23,7 @@ export const ReasonsSection = memo(() => {
           </h2>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
+        <div className="site-card-grid items-start">
           {reasons.map((reason, index) => (
             <motion.div
               key={index}

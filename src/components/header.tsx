@@ -17,7 +17,7 @@ const Header = memo(() => {
 
   return (
     <div className={`fixed top-0 left-0 right-0 z-50 border-b border-purple-400/50 bg-purple-700/75 backdrop-blur-md transition-transform duration-300 ease-in-out ${isVisible ? "translate-y-0" : "-translate-y-full"}`}>
-      <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-2 sm:gap-4 sm:px-6 sm:py-3">
+      <div className="site-shell grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-2 sm:gap-4 sm:py-3">
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg hover:scale-110 sm:h-12 sm:w-12"
           title="Повернутися на початок">

@@ -28,8 +28,8 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
 
   return (
     <article className="overflow-hidden rounded-[2rem] border border-purple-100 bg-white shadow-[0_24px_70px_rgba(45,25,75,0.12)]">
-      <div className="grid md:grid-cols-[0.9fr_1.1fr]">
-        <div className="relative flex min-h-[320px] items-center justify-center bg-gradient-to-br from-purple-50 via-white to-pink-50 p-5 sm:p-8">
+      <div className="notebook-product-layout grid">
+        <div className="notebook-product-preview relative flex min-h-[240px] items-center justify-center bg-gradient-to-br from-purple-50 via-white to-pink-50 p-5 sm:p-8">
           {image ? <button
             type="button"
             onClick={() => setLightboxOpen(true)}
@@ -44,7 +44,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
             <NotebookPen className="h-20 w-20" aria-hidden="true" />
           </div>}
           {product.gallery.length > 1 && (
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/95 px-3 py-2 shadow-md">
+            <div className="notebook-gallery-controls absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/95 px-3 py-2 shadow-md">
               <button
                 type="button"
                 onClick={showPreviousImage}
@@ -72,13 +72,13 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
           </span>
         </div>
 
-        <div className="flex flex-col p-6 sm:p-9 lg:p-10">
+        <div className="flex min-w-0 flex-col p-[var(--site-card-space)]">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-purple-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-purple-900">
               Безкоштовно · тестова версія
             </span>
           </div>
-          <h3 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+          <h3 className="site-heading font-bold tracking-tight text-slate-950">
             {product.title}
           </h3>
           <p className="mt-4 text-base leading-7 text-slate-600">{product.description}</p>

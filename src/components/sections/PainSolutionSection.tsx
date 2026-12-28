@@ -7,15 +7,15 @@ export const PainSolutionSection = memo(() => {
   const [activePain, setActivePain] = useState<number | null>(null);
 
   return (
-    <div className="py-14 bg-gradient-to-r from-purple-50 to-white">
-      <div className="max-w-7xl mx-auto px-6">
+    <div className="site-section bg-gradient-to-r from-purple-50 to-white">
+      <div className="site-shell">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="site-section-heading text-center"
         >
-          <h2 className="text-5xl font-semibold text-gray-900 mb-6">
+          <h2 className="site-heading font-semibold text-gray-900 mb-6">
             Ваш час - для стратегій
           </h2>
           <div className="flex items-center max-w-3xl mx-auto my-8">
@@ -28,7 +28,7 @@ export const PainSolutionSection = memo(() => {
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-8 items-start">
+        <div className="site-card-grid items-start">
           {pains.map((pain, index) => (
             <motion.div
               key={index}

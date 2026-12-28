@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "../components/notebooks/notebookIntro.css";
-import { ArrowDown, ArrowLeft, Download, LogIn, NotebookPen, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowLeft, Download, LogIn, Sparkles } from "lucide-react";
 import { notebooks } from "../data/notebooks";
 import { defaultNotebookPage, type NotebookPageContent } from "../data/notebookPage";
 import CompatibilityGuide from "../components/notebooks/CompatibilityGuide";
@@ -46,12 +46,12 @@ export default function NotebooksPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white font-[Inter,system-ui,sans-serif] text-slate-950">
+    <main className="site-page min-h-screen bg-white font-[Inter,system-ui,sans-serif] text-slate-950">
       <div className="notebook-intro">
       <section className="notebook-hero relative isolate overflow-hidden bg-[#211437] text-white">
         <div aria-hidden="true" className="absolute -right-36 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-64 left-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-violet-600/25 blur-3xl" />
-        <div className="notebook-hero-inner mx-auto w-full max-w-6xl px-4 sm:px-8 lg:px-10">
+        <div className="notebook-hero-inner site-shell">
           <div className="notebook-hero-layout">
             <p className="notebook-hero-label inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-purple-100">
               <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -86,18 +86,15 @@ export default function NotebooksPage() {
       <CompatibilityGuide content={page.guide} />
       </div>
 
-      <section id="catalog" className="scroll-mt-8 bg-gradient-to-b from-[#f8f5fc] to-white py-20 sm:py-24" aria-labelledby="catalog-title">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-800">
-              <NotebookPen className="h-7 w-7" aria-hidden="true" />
-            </span>
-            <p className="mt-5 text-sm font-bold uppercase tracking-[0.18em] text-purple-700">{page.catalog.label}</p>
-            <h2 id="catalog-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{page.catalog.title}</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600">{page.catalog.description}</p>
+      <section id="catalog" className="site-section scroll-mt-8 bg-gradient-to-b from-[#f8f5fc] to-white" aria-labelledby="catalog-title">
+        <div className="site-shell">
+          <div className="site-section-heading mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-700">{page.catalog.label}</p>
+            <h2 id="catalog-title" className="site-heading mt-2 font-bold tracking-tight text-slate-950">{page.catalog.title}</h2>
+            <p className="mt-2 text-base leading-7 text-slate-600">{page.catalog.description}</p>
           </div>
 
-          <div className="mt-12 grid gap-8">
+          <div className="grid gap-[var(--site-gap)]">
             {availableProducts.map((product) => (
               <ProductCard key={product.id} product={product} onDownload={handleDownload} instructions={page.instructions} />
             ))}
@@ -110,11 +107,11 @@ export default function NotebooksPage() {
         </div>
       </section>
 
-      <section className="bg-purple-50 py-20 sm:py-24" aria-labelledby="feedback-title">
-        <div className="mx-auto grid max-w-6xl items-start gap-10 px-5 sm:px-8 md:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <section className="site-section bg-purple-50" aria-labelledby="feedback-title">
+        <div className="site-shell grid items-start gap-[var(--site-gap)] lg:grid-cols-[0.8fr_1.2fr]">
           <div className="md:sticky md:top-10">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-700">{page.feedback.label}</p>
-            <h2 id="feedback-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{page.feedback.title}</h2>
+            <h2 id="feedback-title" className="site-heading mt-2 font-bold tracking-tight text-slate-950">{page.feedback.title}</h2>
             <p className="mt-5 text-base leading-7 text-slate-600">{page.feedback.description}</p>
             <p className="mt-4 text-sm leading-6 text-slate-500">{page.feedback.privacy}</p>
           </div>

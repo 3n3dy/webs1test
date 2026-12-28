@@ -1,0 +1,197 @@
+:root {
+  --site-gutter: clamp(16px, 4.5vw, 56px);
+  --site-width: 1200px;
+  --site-section-space: clamp(32px, 5vw, 72px);
+  --site-gap: clamp(12px, 2vw, 24px);
+  --site-card-space: clamp(16px, 2.2vw, 28px);
+}
+
+.site-shell {
+  width: 100%;
+  max-width: var(--site-width);
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+.site-section {
+  padding-block: var(--site-section-space);
+}
+
+.site-section-heading {
+  margin-bottom: clamp(20px, 3vw, 36px);
+}
+
+.site-heading {
+  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.site-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--site-gap);
+}
+
+.site-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--site-gap);
+}
+
+.site-card-grid > *, .site-steps-grid > * {
+  min-width: 0;
+}
+
+.site-page :where(img, video, canvas) {
+  max-width: 100%;
+}
+
+.site-page :where(p, h1, h2, h3, h4, a, button) {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 960px) {
+  .site-steps-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1160px) {
+  .site-process-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (min-width: 700px) and (max-width: 1159px) {
+  .site-process-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 479px) {
+  .site-steps-grid { gap: 8px; }
+}
+
+.site-modal-panel {
+  max-height: calc(100dvh - 32px);
+  min-height: 0;
+}
+
+.site-modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 700px) {
+  .site-modal-header {
+    padding: 16px;
+    gap: 8px;
+  }
+
+  .site-modal-header h2, .site-modal-header [data-radix-dialog-title] {
+    font-size: 1.4rem;
+    line-height: 1.25;
+  }
+
+  .site-modal-body { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+.site-process-grid, .site-package-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--site-gap);
+}
+
+@media (min-width: 600px) and (max-width: 699px) {
+  .site-process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 700px) {
+  .site-process-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1160px) {
+  .site-process-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .site-package-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 959px) {
+  .site-package-grid .flip-card-inner.flipped {
+    transform: none;
+    min-height: 0 !important;
+  }
+  .site-package-grid .flip-card-inner.flipped .flip-card-front { display: none; }
+  .site-package-grid .flip-card-inner.flipped .flip-card-back {
+    position: relative;
+    min-height: 0 !important;
+    height: auto !important;
+    transform: none;
+    backface-visibility: visible;
+    border-radius: 16px;
+  }
+}
+
+.site-home-hero-content {
+  min-height: 100svh;
+  padding-block: 88px 40px;
+}
+
+.site-home-title {
+  font-size: clamp(1.8rem, 5.5vw, 4.5rem);
+  column-gap: 0.24em;
+  row-gap: 0.1em;
+}
+
+.site-package-grid[data-expanded="true"] { gap: 0; }
+
+@media (max-width: 959px) {
+  .site-package-grid[data-expanded="true"] { gap: 12px; }
+}
+
+.site-modal-panel { display: flex; flex-direction: column; }
+.site-modal-header { flex-shrink: 0; }
+.site-modal-body { flex: 1; }
+
+.notebook-product-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 960px) {
+  .notebook-product-layout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}
+
+@media (max-width: 959px) {
+  .notebook-product-preview {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .notebook-gallery-controls {
+    position: static;
+    transform: none;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 959px) {
+  .site-package-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-package-grid > :last-child {
+    grid-column: 1 / -1;
+    width: calc((100% - var(--site-gap)) / 2);
+    justify-self: center;
+  }
+
+
+}
+
+@media (max-width: 359px) {
+  .site-steps-grid { grid-template-columns: minmax(0, 1fr); }
+}

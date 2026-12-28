@@ -6,13 +6,13 @@ export default function NotebookFaq({ content }: { content: NotebookPageContent[
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
 
   return (
-    <section className="bg-white py-20 sm:py-24" aria-labelledby="notebook-faq-title">
-      <div className="mx-auto max-w-3xl px-5 sm:px-8">
-        <div className="text-center">
+    <section className="site-section bg-white" aria-labelledby="notebook-faq-title">
+      <div className="site-shell">
+        <div className="site-section-heading text-center">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-purple-700">{content.label}</p>
-          <h2 id="notebook-faq-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{content.title}</h2>
+          <h2 id="notebook-faq-title" className="site-heading mt-2 font-bold tracking-tight text-slate-950">{content.title}</h2>
         </div>
-        <div className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
+        <div className="mx-auto max-w-3xl divide-y divide-slate-200 border-y border-slate-200">
           {content.items.map(({ question, answer }, index) => {
             const isOpen = openQuestion === index;
             const answerId = `notebook-faq-answer-${index}`;
