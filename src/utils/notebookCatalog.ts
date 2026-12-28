@@ -1,6 +1,21 @@
 import type { NotebookProduct } from "../data/notebooks";
 
 export const MAX_PREVIEW_IMAGES = 3;
+export const MAX_NOTEBOOK_FILES = 50;
+
+export function notebookFiles(product: NotebookProduct): { url: string; name: string }[] {
+  if (product.files?.length) return product.files;
+  if (!product.downloadLink) return [];
+  const extension = /\.png$/i.test(product.downloadLink) ? ".png" : /\.pdf$/i.test(product.downloadLink) ? ".pdf" : "";
+  return [{ url: product.downloadLink, name: product.title + extension }];
+}
+
+export function replacePrimaryFile(product: NotebookProduct, url: string, name: string): Partial<NotebookProduct> {
+  return {
+    downloadLink: url,
+    files: product.files?.length ? [{ url, name }, ...product.files.slice(1)] : undefined,
+  };
+}
 
 const asset = /^\/api\/notebooks\/assets\/[0-9a-f-]{36}\.(pdf|png|jpg|webp)$/i;
 const local = /^\/notebooks\/[a-z0-9-]+\.(pdf|png|jpg|webp)$/i;
@@ -48,6 +63,15 @@ export function notebookCatalogError(value: unknown): string | null {
     if (typeof p.description !== "string" || p.description.length > 2000 || (p.active && !bounded(p.description, 2000))) return `${name} — додайте опис.`;
     if (!bounded(p.format, 100) || !bounded(p.orientation, 100)) return `${name} — перевірте формат та орієнтацію.`;
     if (typeof p.downloadLink !== "string" || ((p.active || p.downloadLink) && !fileType(p.downloadLink, "template") && !driveLink(p.downloadLink))) return `${name} — завантажте PDF або PNG із комп’ютера.`;
+    if (p.files !== undefined) {
+      if (!Array.isArray(p.files) || p.files.length > MAX_NOTEBOOK_FILES ||
+        !p.files.every(file => file && bounded(file.name, 200) && typeof file.url === "string" &&
+          (fileType(file.url, "template") || driveLink(file.url))) ||
+        new Set(p.files.map(file => file.url)).size !== p.files.length ||
+        (p.files.length > 0 ? p.files[0].url !== p.downloadLink : Boolean(p.downloadLink))) {
+        return `${name} — перевірте файли макета.`;
+      }
+    }
     if (!Array.isArray(p.gallery) || p.gallery.length > 12
       || !p.gallery.every(image => image && fileType(image.src, "image") && bounded(image.alt, 200))) return `${name} — завантажте зображення для перегляду.`;
   }

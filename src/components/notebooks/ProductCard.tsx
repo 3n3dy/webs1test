@@ -3,6 +3,7 @@ import { Download, ImagePlus, NotebookPen, Tablet, ZoomIn } from "lucide-react";
 import type { NotebookProduct } from "../../data/notebooks";
 import { getDirectDownloadUrl } from "../../utils/notebookDownloads";
 import ProductLightbox from "./ProductLightbox";
+import { notebookFiles } from "../../utils/notebookCatalog";
 
 type ProductCardProps = {
   product: NotebookProduct;
@@ -15,8 +16,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const image = product.gallery[imageIndex];
-  const downloadUrl = getDirectDownloadUrl(product.downloadLink);
-  const externalDownload = new URL(downloadUrl, window.location.origin).origin !== window.location.origin;
+  const files = notebookFiles(product);
 
   const showPreviousImage = () => {
     setImageIndex((current) => (current - 1 + product.gallery.length) % product.gallery.length);
@@ -123,17 +123,22 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
             )}
           </div>
 
-          <a
-            href={downloadUrl}
-            download={externalDownload ? undefined : `${product.title}.${/\.png$/i.test(product.downloadLink) ? "png" : "pdf"}`}
-            target={externalDownload ? "_blank" : undefined}
-            rel={externalDownload ? "noreferrer" : undefined}
-            onClick={() => onDownload(product)}
-            className="mt-6 inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-purple-700 to-fuchsia-600 px-6 py-4 text-center font-bold text-white shadow-lg shadow-purple-900/15 transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
-          >
-            <Download className="h-5 w-5" aria-hidden="true" />
-            Завантажити макет
-          </a>
+          <div className="mt-6 space-y-2">
+            {files.length > 1 && <p className="font-semibold text-slate-800">Файли макета</p>}
+            {files.map(file => {
+              const url = getDirectDownloadUrl(file.url);
+              const external = new URL(url, window.location.origin).origin !== window.location.origin;
+              return <a key={file.url} href={url}
+                download={external ? undefined : file.name}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noreferrer" : undefined}
+                onClick={() => onDownload(product)}
+                className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-purple-700 to-fuchsia-600 px-6 py-4 text-center font-bold text-white shadow-lg shadow-purple-900/15 transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700">
+                <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="break-all">{files.length > 1 ? file.name : "Завантажити макет"}</span>
+              </a>;
+            })}
+          </div>
           <p className="mt-3 text-center text-xs leading-5 text-slate-500">
             Після завантаження поділіться враженнями у формі нижче.
           </p>
