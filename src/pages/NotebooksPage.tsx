@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "../components/notebooks/notebookIntro.css";
 import { ArrowDown, ArrowLeft, Download, LogIn, NotebookPen, Sparkles } from "lucide-react";
 import { notebooks } from "../data/notebooks";
 import { defaultNotebookPage, type NotebookPageContent } from "../data/notebookPage";
@@ -46,10 +47,11 @@ export default function NotebooksPage() {
 
   return (
     <main className="min-h-screen bg-white font-[Inter,system-ui,sans-serif] text-slate-950">
-      <section className="relative isolate overflow-hidden bg-[#211437] text-white">
+      <div className="notebook-intro">
+      <section className="notebook-hero relative isolate overflow-hidden bg-[#211437] text-white">
         <div aria-hidden="true" className="absolute -right-36 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-64 left-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-violet-600/25 blur-3xl" />
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-4 sm:px-8 sm:pb-10 lg:px-10">
+        <div className="notebook-hero-inner mx-auto w-full max-w-6xl px-4 sm:px-8 lg:px-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
           <a href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white/90 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -61,34 +63,35 @@ export default function NotebooksPage() {
           </a>
           </div>
 
-          <div className="mx-auto max-w-3xl pt-8 text-center sm:pt-10 lg:pt-12">
+          <div className="notebook-hero-content mx-auto max-w-3xl text-center">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-purple-100 sm:text-sm">
+              <p className="notebook-hero-label inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-purple-100">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {page.hero.label}
               </p>
-              <h1 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
+              <h1 className="notebook-hero-title font-extrabold tracking-tight">
                 {page.hero.title}
               </h1>
-              <p className="mx-auto mt-4 max-w-2xl text-base leading-6 text-purple-100/85 sm:text-lg sm:leading-7">
+              <p className="notebook-hero-description mx-auto max-w-2xl text-purple-100/85">
                 {page.hero.description}
               </p>
               <button
                 type="button"
                 onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
-                className="mt-5 inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="notebook-hero-button inline-flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <Download className="h-5 w-5" aria-hidden="true" />
                 {page.hero.button}
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
-              <p className="mt-3 text-sm text-purple-100/70">{page.hero.note}</p>
+              <p className="notebook-hero-note text-sm text-purple-100/70">{page.hero.note}</p>
             </div>
           </div>
         </div>
       </section>
 
       <CompatibilityGuide content={page.guide} />
+      </div>
 
       <section id="catalog" className="scroll-mt-8 bg-gradient-to-b from-[#f8f5fc] to-white py-20 sm:py-24" aria-labelledby="catalog-title">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
