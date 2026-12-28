@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, ImagePlus, Tablet, ZoomIn } from "lucide-react";
+import { Download, ImagePlus, NotebookPen, Tablet, ZoomIn } from "lucide-react";
 import type { NotebookProduct } from "../../data/notebooks";
 import { getDirectDownloadUrl } from "../../utils/notebookDownloads";
 import ProductLightbox from "./ProductLightbox";
@@ -30,7 +30,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
     <article className="overflow-hidden rounded-[2rem] border border-purple-100 bg-white shadow-[0_24px_70px_rgba(45,25,75,0.12)]">
       <div className="grid md:grid-cols-[0.9fr_1.1fr]">
         <div className="relative flex min-h-[320px] items-center justify-center bg-gradient-to-br from-purple-50 via-white to-pink-50 p-5 sm:p-8">
-          <button
+          {image ? <button
             type="button"
             onClick={() => setLightboxOpen(true)}
             className="group relative max-h-[560px] w-full max-w-[360px] overflow-hidden rounded-xl shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600"
@@ -40,7 +40,9 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
             <span className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-950/75 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
               <ZoomIn className="h-5 w-5" aria-hidden="true" />
             </span>
-          </button>
+          </button> : <div className="flex aspect-[3/4] w-full max-w-[280px] items-center justify-center rounded-2xl border border-purple-100 bg-white/70 text-purple-300" aria-label="Без обкладинки">
+            <NotebookPen className="h-20 w-20" aria-hidden="true" />
+          </div>}
           {product.gallery.length > 1 && (
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/95 px-3 py-2 shadow-md">
               <button
@@ -123,7 +125,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
 
           <a
             href={downloadUrl}
-            download={externalDownload ? undefined : `${product.title}.pdf`}
+            download={externalDownload ? undefined : `${product.title}.${/\.png$/i.test(product.downloadLink) ? "png" : "pdf"}`}
             target={externalDownload ? "_blank" : undefined}
             rel={externalDownload ? "noreferrer" : undefined}
             onClick={() => onDownload(product)}
@@ -137,7 +139,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
           </p>
         </div>
       </div>
-      {lightboxOpen && (
+      {lightboxOpen && image && (
         <ProductLightbox image={image} onClose={() => setLightboxOpen(false)} />
       )}
     </article>
