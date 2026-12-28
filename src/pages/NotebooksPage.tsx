@@ -52,37 +52,30 @@ export default function NotebooksPage() {
         <div aria-hidden="true" className="absolute -right-36 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-64 left-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-violet-600/25 blur-3xl" />
         <div className="notebook-hero-inner mx-auto w-full max-w-6xl px-4 sm:px-8 lg:px-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-          <a href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white/90 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            На головну ЗВИЧАЇКИ
-          </a>
-          <a href="/notebooks-admin" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-            <LogIn className="h-4 w-4" aria-hidden="true" />
-            Ввійти
-          </a>
-          </div>
-
-          <div className="notebook-hero-content mx-auto max-w-3xl text-center">
-            <div>
-              <p className="notebook-hero-label inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-purple-100">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {page.hero.label}
-              </p>
-              <h1 className="notebook-hero-title font-extrabold tracking-tight">
-                {page.hero.title}
-              </h1>
-              <p className="notebook-hero-description mx-auto max-w-2xl text-purple-100/85">
-                {page.hero.description}
-              </p>
+          <div className="notebook-hero-layout">
+            <p className="notebook-hero-label inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-purple-100">
+              <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {page.hero.label}
+            </p>
+            <a href="/notebooks-admin" className="notebook-hero-login inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              Ввійти
+            </a>
+            <a href="/" className="notebook-hero-home inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white/90 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              На головну ЗВИЧАЇКИ
+            </a>
+            <h1 className="notebook-hero-title font-extrabold tracking-tight">{page.hero.title}</h1>
+            <p className="notebook-hero-description max-w-2xl text-purple-100/85">{page.hero.description}</p>
+            <div className="notebook-hero-actions">
               <button
                 type="button"
                 onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
                 className="notebook-hero-button inline-flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <Download className="h-5 w-5" aria-hidden="true" />
+                <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
                 {page.hero.button}
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
               <p className="notebook-hero-note text-sm text-purple-100/70">{page.hero.note}</p>
             </div>
