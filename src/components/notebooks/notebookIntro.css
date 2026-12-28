@@ -156,3 +156,63 @@
     gap: 5px;
   }
 }
+
+.notebook-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 30%);
+  grid-template-areas:
+    "label login"
+    "title home"
+    "description actions";
+  gap: 8px clamp(20px, 4vw, 64px);
+  align-items: start;
+  text-align: left;
+}
+
+.notebook-hero-layout > .notebook-hero-label { grid-area: label; justify-self: start; }
+.notebook-hero-login { grid-area: login; justify-self: end; }
+.notebook-hero-home { grid-area: home; justify-self: end; }
+.notebook-hero-layout > .notebook-hero-title { grid-area: title; text-wrap: pretty; }
+.notebook-hero-layout > .notebook-hero-description { grid-area: description; }
+.notebook-hero-actions { grid-area: actions; text-align: right; align-self: end; }
+.notebook-hero-actions .notebook-hero-button { margin-top: 0; }
+
+@media (max-width: 699px) {
+  .notebook-hero-layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label login"
+      "home home"
+      "title title"
+      "description description"
+      "actions actions";
+    gap: 8px 6px;
+  }
+
+  .notebook-hero-home { justify-self: start; }
+  .notebook-hero-actions { text-align: left; }
+  .notebook-hero-layout > .notebook-hero-label {
+    padding-inline: 8px;
+    letter-spacing: 0.06em;
+  }
+}
+
+.notebook-hero-inner {
+  padding-inline: clamp(16px, 6.6vw, 80px);
+}
+
+@media (min-width: 700px) {
+  .notebook-hero-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 32%);
+  }
+
+  .notebook-hero-actions .notebook-hero-button {
+    padding-inline: 14px;
+    gap: 8px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 699px) {
+  .notebook-hero-inner { padding-inline: 16px; }
+}
