@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import NotebookPageEditor from "./NotebookPageEditor";
 import NotebookBatchUpload, { type UploadGroup } from "./NotebookBatchUpload";
 import type { NotebookProduct } from "../data/notebooks";
-import { notebookCatalogError, prepareNotebookProducts } from "../utils/notebookCatalog";
+import { MAX_PREVIEW_IMAGES, notebookCatalogError, prepareNotebookProducts } from "../utils/notebookCatalog";
 
 const base = "/api/notebooks/admin";
 const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-100";
@@ -127,8 +127,8 @@ export default function NotebooksAdmin() {
   const uploadBatch = async (groups: UploadGroup[]) => {
     const current = products.find(item => item.id === selected);
     if (!current) { setMessage("Спочатку оберіть макет."); return false; }
-    if (groups.length === 1 && current.gallery.filter(image => image.src).length + groups[0].images.length > 12) {
-      setMessage("До одного макета можна додати до 12 зображень."); return false;
+    if (groups.length === 1 && groups[0].images.length > 0 && current.gallery.filter(image => image.src).length + groups[0].images.length > MAX_PREVIEW_IMAGES) {
+      setMessage("До одного макета можна додати до 3 зображень."); return false;
     }
     setBusy(true); setMessage("");
     const send = async (file: File, template: boolean) => {
@@ -145,7 +145,7 @@ export default function NotebooksAdmin() {
         const template = group.template ? await send(group.template, true) : undefined;
         const images = [];
         for (const image of group.images) images.push({ src: await send(image, false), alt: "" });
-        if (!images.length && template && /\.png$/i.test(template)) images.push({ src: template, alt: "" });
+        if (!images.length && template && /\.png$/i.test(template) && (groups.length > 1 || !current.gallery.some(image => image.src))) images.push({ src: template, alt: "" });
         uploaded.push({ template, images, title: group.template?.name.replace(/\.(pdf|png)$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 120) });
       }
       if (groups.length === 1) {
@@ -240,14 +240,25 @@ export default function NotebooksAdmin() {
               </details>
               </div>
               <h2 className="pt-2 text-xl font-bold">Зображення для перегляду</h2>
-              <p className="text-sm text-slate-600">Обкладинка необов’язкова. Для PNG можна використати сам файл макета.</p>
-              {product.gallery.map((image, index) => <div key={index} className="rounded-xl border border-slate-200 p-3">
-                {image.src && <img src={image.src} alt={image.alt} className="mb-3 max-h-40 max-w-full rounded-lg object-contain" />}
-                <label className="mt-2 block text-sm font-semibold">Опис зображення (необов’язково)<input className={field} maxLength={200} value={image.alt} onChange={(e) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, alt: e.target.value } : g) })} /></label>
-                <label className="mt-3 block text-sm font-semibold text-purple-800">Завантажити зображення з комп’ютера<input className="mt-2 block max-w-full text-sm" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0]; if (file) void upload(file, "image", (url) => update(product.id, { gallery: product.gallery.map((g, i) => i === index ? { ...g, src: url } : g) })); e.target.value = ""; }} /></label>
-                {product.gallery.length > 1 && <button className={`${secondary} mt-3 text-sm`} onClick={() => update(product.id, { gallery: product.gallery.filter((_, i) => i !== index) })}>Прибрати зображення</button>}
+              <p className="text-sm text-slate-600">Додайте до 3 PNG із комп’ютера. Можна вибрати кілька файлів одночасно.</p>
+              {product.gallery.filter(image => image.src).map((image, index) => <div key={index} className="rounded-xl border border-slate-200 p-3">
+                <img src={image.src} alt={image.alt} className="mb-3 max-h-40 max-w-full rounded-lg object-contain" />
+                <label className="mt-2 block text-sm font-semibold">Опис зображення (необов’язково)<input className={field} maxLength={200} value={image.alt} onChange={(e) => update(product.id, { gallery: product.gallery.map(g => g === image ? { ...g, alt: e.target.value } : g) })} /></label>
+                <button type="button" className={`${secondary} mt-3 text-sm`} onClick={() => update(product.id, { gallery: product.gallery.filter(g => g !== image) })}>Прибрати зображення</button>
               </div>)}
-              <button className={secondary} onClick={() => update(product.id, { gallery: [...product.gallery, { src: "", alt: "" }] })} disabled={product.gallery.length >= 12}>Додати зображення</button>
+              {product.gallery.filter(image => image.src).length < MAX_PREVIEW_IMAGES && <label className="block text-sm font-semibold text-purple-800">
+                Додати PNG для перегляду
+                <input type="file" multiple accept="image/png,.png" className="mt-2 block max-w-full text-sm"
+                  onChange={event => {
+                    const files = Array.from(event.target.files ?? []);
+                    event.target.value = "";
+                    const remaining = MAX_PREVIEW_IMAGES - product.gallery.filter(image => image.src).length;
+                    if (files.length > remaining || files.some(file => !/\.png$/i.test(file.name))) {
+                      setMessage(`Оберіть до ${remaining} файлів PNG.`); return;
+                    }
+                    if (files.length) void uploadBatch([{ images: files }]);
+                  }} />
+              </label>}
               <label className="flex items-center gap-3 font-semibold"><input type="checkbox" checked={product.active} onChange={(e) => update(product.id, { active: e.target.checked })} /> Показувати на сайті</label>
               <button className="rounded-xl border border-red-200 px-4 py-2 font-semibold text-red-700 hover:bg-red-50" onClick={() => remove(product.id)}>Видалити макет</button>
             </fieldset>}

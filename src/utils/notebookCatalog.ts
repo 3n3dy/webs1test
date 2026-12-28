@@ -1,5 +1,7 @@
 import type { NotebookProduct } from "../data/notebooks";
 
+export const MAX_PREVIEW_IMAGES = 3;
+
 const asset = /^\/api\/notebooks\/assets\/[0-9a-f-]{36}\.(pdf|png|jpg|webp)$/i;
 const local = /^\/notebooks\/[a-z0-9-]+\.(pdf|png|jpg|webp)$/i;
 
@@ -48,6 +50,18 @@ export function notebookCatalogError(value: unknown): string | null {
     if (typeof p.downloadLink !== "string" || ((p.active || p.downloadLink) && !fileType(p.downloadLink, "template") && !driveLink(p.downloadLink))) return `${name} — завантажте PDF або PNG із комп’ютера.`;
     if (!Array.isArray(p.gallery) || p.gallery.length > 12
       || !p.gallery.every(image => image && fileType(image.src, "image") && bounded(image.alt, 200))) return `${name} — завантажте зображення для перегляду.`;
+  }
+  return null;
+}
+
+// Keep older galleries intact until they are edited down to the new limit.
+export function previewLimitError(products: NotebookProduct[], previous: NotebookProduct[]): string | null {
+  for (const product of products) {
+    if (product.gallery.length <= MAX_PREVIEW_IMAGES) continue;
+    const old = previous.find(item => item.id === product.id);
+    if (!old || JSON.stringify(old.gallery.map(image => image.src)) !== JSON.stringify(product.gallery.map(image => image.src))) {
+      return `«${product.title}» — можна додати до ${MAX_PREVIEW_IMAGES} зображень для перегляду.`;
+    }
   }
   return null;
 }
