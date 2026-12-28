@@ -6,7 +6,6 @@ import CompatibilityGuide from "../components/notebooks/CompatibilityGuide";
 import FeedbackForm from "../components/notebooks/FeedbackForm";
 import NotebookFaq from "../components/notebooks/NotebookFaq";
 import ProductCard from "../components/notebooks/ProductCard";
-import TabletMockup from "../components/notebooks/TabletMockup";
 import { logNotebookDownload } from "../utils/notebookDownloads";
 import type { NotebookProduct } from "../data/notebooks";
 
@@ -50,7 +49,7 @@ export default function NotebooksPage() {
       <section className="relative isolate overflow-hidden bg-[#211437] text-white">
         <div aria-hidden="true" className="absolute -right-36 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-64 left-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-violet-600/25 blur-3xl" />
-        <div className="mx-auto max-w-7xl px-5 pb-20 pt-6 sm:px-8 sm:pb-28 lg:px-10">
+        <div className="mx-auto max-w-6xl px-4 pb-8 pt-4 sm:px-8 sm:pb-10 lg:px-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
           <a href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white/90 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -62,31 +61,28 @@ export default function NotebooksPage() {
           </a>
           </div>
 
-          <div className="grid items-center gap-12 pt-12 md:grid-cols-[1.05fr_0.95fr] md:pt-16 lg:gap-16">
+          <div className="mx-auto max-w-3xl pt-8 text-center sm:pt-10 lg:pt-12">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-purple-100 sm:text-sm">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {page.hero.label}
               </p>
-              <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
                 {page.hero.title}
               </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-purple-100/85 sm:text-xl">
+              <p className="mx-auto mt-4 max-w-2xl text-base leading-6 text-purple-100/85 sm:text-lg sm:leading-7">
                 {page.hero.description}
               </p>
               <button
                 type="button"
                 onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
-                className="mt-8 inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-white px-7 py-4 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="mt-5 inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <Download className="h-5 w-5" aria-hidden="true" />
                 {page.hero.button}
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </button>
-              <p className="mt-4 text-sm text-purple-100/70">{page.hero.note}</p>
-            </div>
-            <div className="mx-auto w-full max-w-md py-4 md:py-0">
-              <TabletMockup image={availableProducts[0]?.gallery[0]} />
+              <p className="mt-3 text-sm text-purple-100/70">{page.hero.note}</p>
             </div>
           </div>
         </div>
