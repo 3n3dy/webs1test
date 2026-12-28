@@ -68,7 +68,7 @@ export default function NotebooksPage() {
             <h1 className="notebook-hero-title font-extrabold tracking-tight">{page.hero.title}</h1>
             <p className="notebook-hero-description max-w-2xl text-purple-100/85">{page.hero.description}</p>
             <div className="notebook-hero-actions">
-              <button
+              {page.hero.button.trim() && <button
                 type="button"
                 onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
                 className="notebook-hero-button inline-flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -76,7 +76,7 @@ export default function NotebooksPage() {
                 <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
                 {page.hero.button}
                 <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
+              </button>}
               <p className="notebook-hero-note text-sm text-purple-100/70">{page.hero.note}</p>
             </div>
           </div>

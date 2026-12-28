@@ -34,7 +34,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
             type="button"
             onClick={() => setLightboxOpen(true)}
             className="group relative max-h-[560px] w-full max-w-[360px] overflow-hidden rounded-xl shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600"
-            aria-label={`Збільшити: ${image.alt}`}
+            aria-label={image.alt ? `Збільшити: ${image.alt}` : `Збільшити зображення ${imageIndex + 1}`}
           >
             <img src={image.src} alt={image.alt} className="block max-h-[560px] w-full object-contain" />
             <span className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-950/75 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">

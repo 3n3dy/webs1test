@@ -94,6 +94,7 @@ export default function NotebookPageEditor({ onDirty }: { onDirty: (dirty: boole
       <span className="text-sm">{dirty ? "Є незбережені зміни" : "Усі зміни збережено"}</span>
       <a href="/notebooks" target="_blank" rel="noreferrer" className="text-sm text-purple-700 underline">Переглянути сайт</a>
     </div>
+    <p className="text-sm text-slate-600">Текстові поля можна залишати порожніми.</p>
     {message && <p role="status" className="rounded-xl bg-white p-3">{message}</p>}
     <div className="flex flex-wrap gap-2">
       {(Object.keys(page) as (keyof NotebookPageContent)[]).map(key => <button key={key} type="button"
