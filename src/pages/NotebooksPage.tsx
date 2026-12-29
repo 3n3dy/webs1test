@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import "../components/notebooks/notebookIntro.css";
+import "../styles/notebooks.css";
 import { ArrowDown, ArrowLeft, Download, LogIn, Sparkles } from "lucide-react";
 import { notebooks } from "../data/notebooks";
 import { defaultNotebookPage, type NotebookPageContent } from "../data/notebookPage";

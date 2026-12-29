@@ -1,0 +1,7 @@
+:root {
+  --site-gutter: clamp(16px, 4.5vw, 56px);
+  --site-width: 1200px;
+  --site-section-space: clamp(32px, 5vw, 72px);
+  --site-gap: clamp(12px, 2vw, 24px);
+  --site-card-space: clamp(16px, 2.2vw, 28px);
+}

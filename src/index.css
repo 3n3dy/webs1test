@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 @import "./styles/responsive.css";
 
 @layer base {
@@ -56,6 +57,10 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  .animate-spin-slow {
+    animation: spin 3s linear infinite;
+  }
 }
 
 @keyframes gradient {
@@ -75,16 +80,6 @@
     transform: translateY(-20px) rotate(180deg);
   }
 }
-@layer utilities {
-  /* Твої існуючі стилі... */
-  
-  /* Додай це в кінець utilities */
-  .animate-spin-slow {
-    animation: spin 3s linear infinite;
-  }
-}
-
-/* Keyframes вже є, але якщо немає - додай після utilities */
 @keyframes spin {
   from {
     transform: rotate(0deg);

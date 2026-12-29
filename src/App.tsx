@@ -1,4 +1,4 @@
-import "./App.css";
+import "./styles/home.css";
 import { useState } from "react";
 import { PainSolutionSection } from "./components/sections/PainSolutionSection";
 import { ReasonsSection } from "./components/sections/ReasonSection";
