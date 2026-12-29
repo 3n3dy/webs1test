@@ -30,3 +30,12 @@
 ## Telegram
 
 Функції відгуків і завантажень читають секрети `TELEGRAM_BOT_TOKEN` і `TELEGRAM_CHAT_ID` у Pages. Без них відгук показує помилку з можливістю написати електронною поштою, а завантаження продовжує працювати.
+
+## Доставка відгуків електронною поштою
+
+Форма надсилає відгуки на hello@zvychaika.com через Cloudflare Email Sending. Увімкніть Email Sending для домену zvychaika.com, перевірте адресу отримувача hello@zvychaika.com у Cloudflare та додайте в Pages → Settings → Variables and Secrets:
+
+- CLOUDFLARE_EMAIL_ACCOUNT_ID — ID облікового запису Cloudflare.
+- CLOUDFLARE_EMAIL_API_TOKEN — секретний API token з дозволом Email Sending: Edit для цього облікового запису.
+
+Адреса відправника — feedback@zvychaika.com. Після налаштування створіть новий deployment. Без налаштувань форма пропонує відкрити заповнений лист у поштовій програмі. Секрет не додавайте до Git.

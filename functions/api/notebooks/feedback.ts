@@ -1,6 +1,6 @@
 type Env = {
-  TELEGRAM_BOT_TOKEN?: string;
-  TELEGRAM_CHAT_ID?: string;
+  CLOUDFLARE_EMAIL_ACCOUNT_ID?: string;
+  CLOUDFLARE_EMAIL_API_TOKEN?: string;
 };
 
 type FeedbackPayload = {
@@ -24,10 +24,17 @@ export async function onRequestPost({ request, env }: PagesContext): Promise<Res
   if (!request.headers.get("content-type")?.includes("application/json")) {
     return json({ error: "Unsupported content type" }, 415);
   }
+  if (Number(request.headers.get("content-length") || 0) > 16000) {
+    return json({ error: "Request too large" }, 413);
+  }
 
   let payload: FeedbackPayload;
   try {
-    payload = (await request.json()) as FeedbackPayload;
+    const value: unknown = await request.json();
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      return json({ error: "Invalid request" }, 400);
+    }
+    payload = value as FeedbackPayload;
   } catch {
     return json({ error: "Invalid request" }, 400);
   }
@@ -41,8 +48,8 @@ export async function onRequestPost({ request, env }: PagesContext): Promise<Res
   if (!message || message.length > 2000 || contact.length > 200) {
     return json({ error: "Invalid feedback" }, 400);
   }
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
-    return json({ error: "Feedback delivery is not configured" }, 503);
+  if (!env.CLOUDFLARE_EMAIL_ACCOUNT_ID || !env.CLOUDFLARE_EMAIL_API_TOKEN) {
+    return json({ error: "Email delivery is not configured" }, 503);
   }
 
   const text = [
@@ -55,14 +62,32 @@ export async function onRequestPost({ request, env }: PagesContext): Promise<Res
   ].join("\n");
 
   try {
-    const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }),
-    });
-    if (!response.ok) return json({ error: "Feedback delivery failed" }, 502);
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CLOUDFLARE_EMAIL_ACCOUNT_ID)}/email/sending/send`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.CLOUDFLARE_EMAIL_API_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: "feedback@zvychaika.com",
+          to: "hello@zvychaika.com",
+          subject: "Відгук про цифрові блокноти",
+          text,
+        }),
+      },
+    );
+    const result = await response.json() as {
+      success?: boolean;
+      result?: { delivered?: string[]; queued?: string[]; permanent_bounces?: string[]; suppressed_recipients?: string[] };
+    };
+    const accepted = [...(result.result?.delivered ?? []), ...(result.result?.queued ?? [])];
+    if (!response.ok || !result.success || !accepted.includes("hello@zvychaika.com")) {
+      return json({ error: "Email delivery failed" }, 502);
+    }
     return json({ ok: "true" }, 201);
   } catch {
-    return json({ error: "Feedback delivery failed" }, 502);
+    return json({ error: "Email delivery failed" }, 502);
   }
 }
