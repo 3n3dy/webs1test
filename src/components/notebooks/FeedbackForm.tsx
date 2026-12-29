@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 
-type FeedbackStatus = "idle" | "sending" | "sent" | "error";
+type FeedbackStatus = "idle" | "sending" | "sent" | "error" | "email";
 
 export default function FeedbackForm() {
   const [status, setStatus] = useState<FeedbackStatus>("idle");
+  const [emailLink, setEmailLink] = useState("mailto:hello@zvychaika.com");
 
   const submitFeedback = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -24,11 +25,18 @@ export default function FeedbackForm() {
         body: JSON.stringify({ message, contact, website }),
       });
 
-      if (!response.ok) throw new Error("Feedback submission failed");
+      if (!response.ok) {
+        const body = ["Відгук про цифрові блокноти", "", message, "", `Контакт: ${contact || "не вказано"}`].join("\n");
+        setEmailLink(`mailto:hello@zvychaika.com?subject=${encodeURIComponent("Відгук про цифрові блокноти")}&body=${encodeURIComponent(body)}`);
+        setStatus("email");
+        return;
+      }
       form.reset();
       setStatus("sent");
     } catch {
-      setStatus("error");
+      const body = ["Відгук про цифрові блокноти", "", message, "", `Контакт: ${contact || "не вказано"}`].join("\n");
+      setEmailLink(`mailto:hello@zvychaika.com?subject=${encodeURIComponent("Відгук про цифрові блокноти")}&body=${encodeURIComponent(body)}`);
+      setStatus("email");
     }
   };
 
@@ -79,6 +87,12 @@ export default function FeedbackForm() {
       </p>
       <p className="mt-3 min-h-6 text-sm" aria-live="polite" role="status">
         {status === "sent" && <span className="text-emerald-700">Дякуємо! Ваш відгук надіслано.</span>}
+        {status === "email" && (
+          <span className="text-slate-700">
+            Автоматичне надсилання зараз недоступне. Ваш текст збережено у формі.{" "}
+            <a className="underline" href={emailLink}>Відкрити готовий лист на hello@zvychaika.com</a>.
+          </span>
+        )}
         {status === "error" && (
           <span className="text-red-700">
             Не вдалося надіслати відгук. Спробуйте пізніше або напишіть на{" "}
