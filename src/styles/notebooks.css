@@ -70,3 +70,8 @@
 
   .notebook-hero-home { justify-self: start; }
 }
+
+/* Allow vertical page scrolling while handling horizontal gallery swipes. */
+.notebook-gallery-image {
+  touch-action: pan-y pinch-zoom;
+}
