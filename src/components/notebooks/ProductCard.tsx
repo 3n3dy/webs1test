@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Download, ImagePlus, NotebookPen, Tablet, ZoomIn } from "lucide-react";
+import { useRef, useState, type TouchEvent } from "react";
+import { ArrowLeft, ArrowRight, Download, ImagePlus, NotebookPen, Tablet, ZoomIn } from "lucide-react";
 import type { NotebookProduct } from "../../data/notebooks";
 import { getDirectDownloadUrl } from "../../utils/notebookDownloads";
 import ProductLightbox from "./ProductLightbox";
@@ -15,6 +15,8 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
   const [imageIndex, setImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickUntil = useRef(0);
   const image = product.gallery[imageIndex];
   const files = notebookFiles(product);
 
@@ -26,14 +28,46 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
     setImageIndex((current) => (current + 1) % product.gallery.length);
   };
 
+  const handleTouchStart = (event: TouchEvent<HTMLButtonElement>) => {
+    if (event.touches.length !== 1) {
+      touchStart.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLButtonElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || !event.changedTouches.length || product.gallery.length < 2) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    suppressClickUntil.current = Date.now() + 400;
+    if (dx < 0) showNextImage();
+    else showPreviousImage();
+  };
+
   return (
     <article className="overflow-hidden rounded-[2rem] border border-purple-100 bg-white shadow-[0_24px_70px_rgba(45,25,75,0.12)]">
       <div className="notebook-product-layout grid">
-        <div className="notebook-product-preview relative flex min-h-[240px] items-center justify-center bg-gradient-to-br from-purple-50 via-white to-pink-50 p-5 sm:p-8">
+        <div className="notebook-product-preview relative flex min-h-[240px] flex-col items-center justify-center gap-3 bg-gradient-to-br from-purple-50 via-white to-pink-50 p-5 sm:p-8">
+          <span className="self-start inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-purple-900 shadow-sm">
+            <ImagePlus className="h-4 w-4" aria-hidden="true" />
+            {product.type}
+          </span>
           {image ? <button
             type="button"
-            onClick={() => setLightboxOpen(true)}
-            className="group relative max-h-[560px] w-full max-w-[360px] overflow-hidden rounded-xl shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600"
+            onClick={(event) => {
+              if (event.detail !== 0 && Date.now() < suppressClickUntil.current) return;
+              setLightboxOpen(true);
+            }}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={() => { touchStart.current = null; }}
+            className="notebook-gallery-image group relative max-h-[560px] w-full max-w-[360px] overflow-hidden rounded-xl shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600"
             aria-label={image.alt ? `Збільшити: ${image.alt}` : `Збільшити зображення ${imageIndex + 1}`}
           >
             <img src={image.src} alt={image.alt} className="block max-h-[560px] w-full object-contain" />
@@ -44,14 +78,14 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
             <NotebookPen className="h-20 w-20" aria-hidden="true" />
           </div>}
           {product.gallery.length > 1 && (
-            <div className="notebook-gallery-controls absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white/95 px-3 py-2 shadow-md">
+            <div className="notebook-gallery-controls flex items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={showPreviousImage}
-                className="min-h-9 rounded-full px-3 text-sm font-semibold text-purple-800 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-purple-700/85 text-white transition hover:bg-purple-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
                 aria-label="Попереднє зображення"
               >
-                Попереднє
+                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               </button>
               <span aria-live="polite" className="text-xs font-medium text-slate-600">
                 {imageIndex + 1} / {product.gallery.length}
@@ -59,17 +93,13 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
               <button
                 type="button"
                 onClick={showNextImage}
-                className="min-h-9 rounded-full px-3 text-sm font-semibold text-purple-800 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-purple-700/85 text-white transition hover:bg-purple-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
                 aria-label="Наступне зображення"
               >
-                Наступне
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
           )}
-          <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-purple-900 shadow-sm">
-            <ImagePlus className="h-4 w-4" aria-hidden="true" />
-            {product.type}
-          </span>
         </div>
 
         <div className="flex min-w-0 flex-col p-[var(--site-card-space)]">
