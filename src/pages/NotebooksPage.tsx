@@ -71,7 +71,7 @@ export default function NotebooksPage() {
               {page.hero.button.trim() && <button
                 type="button"
                 onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
-                className="notebook-hero-button inline-flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="notebook-hero-button inline-flex min-h-11 items-center justify-center gap-3 rounded-full bg-white px-6 py-3 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 {page.hero.button}
                 <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
