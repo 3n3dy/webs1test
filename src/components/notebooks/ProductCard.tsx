@@ -1,4 +1,4 @@
-import { useRef, useState, type TouchEvent } from "react";
+import { useCallback, useRef, useState, type TouchEvent } from "react";
 import { ArrowLeft, ArrowRight, Download, ImagePlus, NotebookPen, Tablet, ZoomIn } from "lucide-react";
 import type { NotebookProduct } from "../../data/notebooks";
 import { getDirectDownloadUrl } from "../../utils/notebookDownloads";
@@ -17,6 +17,7 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const suppressClickUntil = useRef(0);
+  const closeLightbox = useCallback(() => setLightboxOpen(false), []);
   const image = product.gallery[imageIndex];
   const files = notebookFiles(product);
 
@@ -175,7 +176,14 @@ export default function ProductCard({ product, onDownload, instructions }: Produ
         </div>
       </div>
       {lightboxOpen && image && (
-        <ProductLightbox image={image} onClose={() => setLightboxOpen(false)} />
+        <ProductLightbox
+          image={image}
+          index={imageIndex}
+          count={product.gallery.length}
+          onPrevious={showPreviousImage}
+          onNext={showNextImage}
+          onClose={closeLightbox}
+        />
       )}
     </article>
   );
