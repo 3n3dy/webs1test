@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "../styles/notebooks.css";
-import { ArrowDown, ArrowLeft, Download, LogIn, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowLeft, LogIn, Sparkles } from "lucide-react";
 import { notebooks } from "../data/notebooks";
 import { defaultNotebookPage, type NotebookPageContent } from "../data/notebookPage";
 import CompatibilityGuide from "../components/notebooks/CompatibilityGuide";
@@ -73,7 +73,6 @@ export default function NotebooksPage() {
                 onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}
                 className="notebook-hero-button inline-flex min-h-11 items-center justify-center gap-3 rounded-2xl bg-white px-6 py-3 font-bold text-purple-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
                 {page.hero.button}
                 <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>}
